@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вольт — магазин техники в Бишкеке</title>
+  <meta name="description" content="Смартфоны, ноутбуки, наушники и часы с доставкой по Бишкеку завтра и рассрочкой 0%.">
+  <meta name="view-transition" content="same-origin">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e5b43'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='%23f4c63d' text-anchor='middle'%3E%D0%B2%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/nunito-cyrillic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    // тема ставится до отрисовки, чтобы не было «вспышки»
+    try {
+      var t = JSON.parse(localStorage.getItem('volt:theme'));
+      if (t === 'light') t = 'sage';
+      if (t === 'dark') t = 'night';
+      document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'sage');
+    } catch (e) {}
+    // анимации включены по умолчанию; переключатель «Анимации» вверху сайта их выключает
+    var m = 'on';
+    try { m = localStorage.getItem('volt:motion') || 'on'; } catch (e) {}
+    document.documentElement.dataset.motion = m;
+    window.voltReduced = function () {
+      var m = document.documentElement.dataset.motion;
+      if (m === 'on') return false;
+      if (m === 'off') return true;
+      return matchMedia('(prefers-reduced-motion: reduce)').matches;
+    };
+  </script>
+  <script type="module" src="/js/pages/home.js"></script>
+</head>
+<body>
+<main id="main">
+  <div class="wrap">
+    <section class="home-head" aria-labelledby="hero-title">
+      <div>
+        <h1 id="hero-title">Техника с доставкой по Бишкеку завтра</h1>
+        <p class="lead">Смартфоны, ноутбуки, наушники и часы. У каждого товара сразу видно цену, платёж в рассрочку и дату доставки.</p>
+      </div>
+      <aside class="store-card" aria-label="Магазин">
+        <span class="status" id="store-status"></span>
+        <b>Бишкек, пр. Чуй, 120</b>
+        <span>Ежедневно с 10:00 до 20:00</span>
+        <span><a href="tel:+996555000000">+996 555 000 000</a> или <a href="https://wa.me/996555000000" target="_blank" rel="noopener">WhatsApp</a></span>
+      </aside>
+    </section>
+
+    <div class="hero-search">
+      <form class="search" role="search" action="catalog.html" data-search>
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="visually-hidden">Поиск по магазину</span>
+          <input id="q-hero" name="search" type="search" autocomplete="off" placeholder="Что ищете? Например, наушники с шумоподавлением" role="combobox" aria-expanded="false" aria-controls="q-hero-pop" aria-autocomplete="list">
+          <button type="button" class="search-clear" aria-label="Очистить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </label>
+        <div class="search-pop" id="q-hero-pop" role="listbox"></div>
+      </form>
+    </div>
+    <div class="quick" aria-label="Быстрый подбор">
+      <a class="chip" href="catalog.html?category=laptops&amp;max=60000">Ноутбук до 60 000</a>
+      <a class="chip" href="catalog.html?search=шумоподавление">С шумоподавлением</a>
+      <a class="chip" href="catalog.html?category=smartphones&amp;max=30000">Смартфон до 30 000</a>
+      <a class="chip" href="catalog.html?max=10000&amp;sort=price-asc">Подарок до 10 000</a>
+      <a class="chip" href="catalog.html?sale=1&amp;sort=discount">Со скидкой</a>
+    </div>
+
+    <nav class="shelf" id="shelf" aria-label="Категории"></nav>
+
+    <section class="section showcase-wrap" aria-label="Все товары магазина">
+      <div class="section-head"><h2>Сейчас на витрине</h2><div class="rail-nav"><button class="rail-btn" data-prev="showcase" aria-label="Назад"><span data-icon="back"></span></button><button class="rail-btn" data-next="showcase" aria-label="Вперёд"><span data-icon="arrow"></span></button></div></div>
+      <div class="showcase" id="showcase" aria-hidden="true"></div>
+    </section>
+
+    <section class="section" aria-labelledby="hits-title">
+      <div class="section-head"><h2 id="hits-title">Популярное</h2><div class="rail-nav"><button class="rail-btn" data-prev="hits" aria-label="Назад"><span data-icon="back"></span></button><button class="rail-btn" data-next="hits" aria-label="Вперёд"><span data-icon="arrow"></span></button></div></div>
+      <div class="rail-wrap"><div class="grid rail" id="hits"></div></div>
+    </section>
+
+    <section class="section" aria-labelledby="deals-title">
+      <div class="section-head"><h2 id="deals-title">Скидки</h2><div class="rail-nav"><button class="rail-btn" data-prev="deals" aria-label="Назад"><span data-icon="back"></span></button><button class="rail-btn" data-next="deals" aria-label="Вперёд"><span data-icon="arrow"></span></button></div></div>
+      <div class="rail-wrap"><div class="grid rail" id="deals"></div></div>
+    </section>
+
+    <div class="facts-strip">
+      <div><b>Доставка завтра</b><span>Курьер по Бишкеку 200 сом, бесплатно от 5 000 сом</span></div>
+      <div><b>Самовывоз сегодня</b><span>Соберём заказ за час, пр. Чуй, 120</span></div>
+      <div><b>Рассрочка 0%</b><span>На 3, 6 или 12 месяцев по паспорту</span></div>
+      <div><b>Обмен 14 дней</b><span>Если не подошло, заберём и вернём деньги</span></div>
+    </div>
+
+    <section class="section" id="recent-section" hidden aria-labelledby="recent-title">
+      <div class="section-head"><h2 id="recent-title">Вы смотрели</h2><div class="rail-nav"><button class="rail-btn" data-prev="recent" aria-label="Назад"><span data-icon="back"></span></button><button class="rail-btn" data-next="recent" aria-label="Вперёд"><span data-icon="arrow"></span></button></div></div>
+      <div class="rail-wrap"><div class="grid rail" id="recent"></div></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

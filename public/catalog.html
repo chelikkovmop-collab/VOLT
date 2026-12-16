@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Каталог — Вольт</title>
+  <meta name="description" content="Каталог техники: фильтры по цене, бренду и наличию.">
+  <meta name="view-transition" content="same-origin">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e5b43'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='%23f4c63d' text-anchor='middle'%3E%D0%B2%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/nunito-cyrillic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    // тема ставится до отрисовки, чтобы не было «вспышки»
+    try {
+      var t = JSON.parse(localStorage.getItem('volt:theme'));
+      if (t === 'light') t = 'sage';
+      if (t === 'dark') t = 'night';
+      document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'sage');
+    } catch (e) {}
+    // анимации включены по умолчанию; переключатель «Анимации» вверху сайта их выключает
+    var m = 'on';
+    try { m = localStorage.getItem('volt:motion') || 'on'; } catch (e) {}
+    document.documentElement.dataset.motion = m;
+    window.voltReduced = function () {
+      var m = document.documentElement.dataset.motion;
+      if (m === 'on') return false;
+      if (m === 'off') return true;
+      return matchMedia('(prefers-reduced-motion: reduce)').matches;
+    };
+  </script>
+  <script type="module" src="/js/pages/catalog.js"></script>
+</head>
+<body>
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Навигация"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span id="crumb-current">Каталог</span></nav>
+    <div class="page-head">
+      <div><h1 id="title">Каталог</h1><p id="subtitle"></p></div>
+    </div>
+    <div class="cat-tabs" id="cat-tabs"></div>
+    <div class="catalog">
+      <aside class="filters" id="filters" aria-label="Фильтры">
+        <div class="sheet-handle" id="sheet-handle" aria-hidden="true"></div>
+        <div class="filters-head"><h2 style="font-size:20px">Фильтры</h2><button class="icon-btn" data-close-filters aria-label="Закрыть фильтры"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <form id="filter-form">
+          <div class="f-group">
+            <span class="f-title">Цена</span>
+            <div class="rs" id="price-range"></div>
+            <div class="rs-values"><span id="price-from"></span><span id="price-to"></span></div>
+          </div>
+          <div class="f-group">
+            <span class="f-title">Бренд</span>
+            <div class="f-list" id="brand-list"></div>
+          </div>
+          <div class="f-group"><label class="switch">Только в наличии <input type="checkbox" name="inStock"></label></div>
+          <div class="f-group"><label class="switch">Только со скидкой <input type="checkbox" name="sale"></label></div>
+        </form>
+        <button class="btn btn-primary filters-apply" data-close-filters id="apply-btn">Показать</button>
+      </aside>
+      <div class="scrim" id="scrim"></div>
+
+      <section aria-label="Товары">
+        <div class="toolbar">
+          <span class="count" id="count" aria-live="polite"></span>
+          <button class="btn btn-line btn-filters" id="open-filters"><span data-icon="filter"></span>Фильтры</button>
+          <div class="select-wrap">
+            <label class="visually-hidden" for="sort">Сортировка</label>
+            <select class="select" id="sort">
+              <option value="popular">Сначала популярные</option>
+              <option value="price-asc">Сначала дешевле</option>
+              <option value="price-desc">Сначала дороже</option>
+              <option value="rating">По рейтингу</option>
+              <option value="new">Новинки</option>
+              <option value="discount">По размеру скидки</option>
+            </select>
+            <span data-icon="chevron"></span>
+          </div>
+        </div>
+        <div class="feat-chips" id="feat-chips" aria-label="Быстрый выбор"></div>
+        <div class="active-chips" id="active-chips"></div>
+        <div class="grid" id="results"></div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

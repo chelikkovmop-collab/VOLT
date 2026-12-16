@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>О магазине и контакты — Вольт</title>
+  <meta name="description" content="Адрес, часы работы, доставка, оплата, гарантия.">
+  <meta name="view-transition" content="same-origin">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e5b43'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='%23f4c63d' text-anchor='middle'%3E%D0%B2%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/nunito-cyrillic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+  <script>
+    // тема ставится до отрисовки, чтобы не было «вспышки»
+    try {
+      var t = JSON.parse(localStorage.getItem('volt:theme'));
+      if (t === 'light') t = 'sage';
+      if (t === 'dark') t = 'night';
+      document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'sage');
+    } catch (e) {}
+    // анимации включены по умолчанию; переключатель «Анимации» вверху сайта их выключает
+    var m = 'on';
+    try { m = localStorage.getItem('volt:motion') || 'on'; } catch (e) {}
+    document.documentElement.dataset.motion = m;
+    window.voltReduced = function () {
+      var m = document.documentElement.dataset.motion;
+      if (m === 'on') return false;
+      if (m === 'off') return true;
+      return matchMedia('(prefers-reduced-motion: reduce)').matches;
+    };
+  </script>
+  <script type="module" src="/js/pages/about.js"></script>
+</head>
+<body>
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Навигация"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span>О магазине</span></nav>
+    <section class="about">
+      <div>
+        <h1>Вольт — магазин техники на Чуй</h1>
+        <div class="prose">
+          <p>Продаём смартфоны, ноутбуки, наушники и часы, которые сами готовы советовать. В каталоге нет моделей «для количества».</p>
+          <p>В карточке товара видно всё, что спрашивают перед покупкой: платёж в месяц, дату доставки, комплектацию и отличия от соседних моделей.</p>
+        </div>
+      </div>
+      <div class="contacts" id="contacts">
+        <span class="status" id="open-status"></span>
+        <dl>
+          <div><dt>Адрес</dt><dd>Бишкек, пр. Чуй, 120, первый этаж. Вход с улицы, рядом парковка.</dd></div>
+          <div><dt>Часы</dt><dd>Ежедневно с 10:00 до 20:00. Заказы на сайте принимаем круглосуточно.</dd></div>
+          <div><dt>Телефон</dt><dd><a href="tel:+996555000000">+996 555 000 000</a></dd></div>
+          <div><dt>Написать</dt><dd><a href="https://wa.me/996555000000" target="_blank" rel="noopener">WhatsApp</a>, <a href="https://t.me/" target="_blank" rel="noopener">Telegram</a></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="why-title">
+      <div class="section-head"><h2 id="why-title">Что мы обещаем</h2></div>
+      <div class="promise">
+        <div><h3>Официальная техника</h3><p>Гарантия 12 месяцев на всё. Если что-то сломается, заберём устройство сами и вернём после ремонта.</p></div>
+        <div><h3>Рассрочка без переплат</h3><p>Платёж в месяц указан в карточке товара. Оформление по паспорту занимает около 15 минут.</p></div>
+        <div><h3>Быстро по Бишкеку</h3><p>Заказ до 18:00 курьер привезёт завтра. Самовывоз из магазина в день заказа.</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head"><div><h2 id="faq-title">Частые вопросы</h2><p>Доставка, оплата, гарантия и возврат</p></div></div>
+      <div class="faq">
+        <details open><summary>Сколько стоит доставка и когда привезут?<span data-icon="plus"></span></summary><div class="answer">Курьером по Бишкеку 200 сом, от 5 000 сом бесплатно. Закажите до 18:00, и привезём на следующий день. Самовывоз из магазина бесплатный и в тот же день.</div></details>
+        <details><summary>Как оплатить?<span data-icon="plus"></span></summary><div class="answer">Наличными или картой при получении, курьеру или на кассе. Предоплата не нужна.</div></details>
+        <details><summary>Как работает рассрочка?<span data-icon="plus"></span></summary><div class="answer">Выберите «Рассрочка 0%» при оформлении. Срок 3, 6 или 12 месяцев, без процентов и первого взноса. Нужен только паспорт.</div></details>
+        <details><summary>Что с гарантией?<span data-icon="plus"></span></summary><div class="answer">На всю технику действует официальная гарантия 12 месяцев. Сохраните чек и коробку. С неисправностью приходите в магазин или позвоните, и курьер заберёт устройство.</div></details>
+        <details><summary>Можно вернуть, если не подошло?<span data-icon="plus"></span></summary><div class="answer">Да, в течение 14 дней, если сохранены вид, упаковка и комплектация. Деньги вернём тем же способом, которым вы платили.</div></details>
+        <details><summary>Нужна ли регистрация?<span data-icon="plus"></span></summary><div class="answer">Нет. Корзина и избранное сохраняются в браузере, а для заказа достаточно имени и телефона.</div></details>
+      </div>
+    </section>
+
+    <section class="section" id="photos" aria-labelledby="photos-title">
+      <div class="section-head"><div><h2 id="photos-title">Фотографии товаров</h2><p>Все фото взяты с Wikimedia Commons и распространяются по свободным лицензиям. Автор и лицензия указаны на странице каждого файла.</p></div></div>
+      <ul class="credits" id="credits"></ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>

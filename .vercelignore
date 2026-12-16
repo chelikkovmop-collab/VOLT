@@ -1,0 +1,12 @@
+# Что не загружать на Vercel
+node_modules
+shop.db
+shop.db-*
+.env
+orders
+start-volt.bat
+deploy-vercel.bat
+.vercel
+.env.local
+.env.*.local
+github-url.txt

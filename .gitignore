@@ -1,0 +1,8 @@
+node_modules/
+shop.db
+shop.db-*
+.env
+.env.local
+.env.*.local
+orders/
+.vercel

@@ -1,0 +1,20 @@
+{
+  "name": "volt-shop",
+  "version": "2.0.0",
+  "description": "Вольт — мини-магазин техники: HTML/CSS/Vanilla JS + Express + SQLite",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env --watch server.js",
+    "seed": "node --disable-warning=ExperimentalWarning seed.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "node-notifier": "^10.0.1",
+    "pdfkit": "^0.17.2"
+  }
+}

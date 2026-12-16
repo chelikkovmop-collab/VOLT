@@ -1,0 +1,20 @@
+# Настройки для Render (render.com): New → Blueprint → выбрать этот репозиторий
+services:
+  - type: web
+    name: volt-shop
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install --no-audit --no-fund
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: VOLT_DESKTOP_NOTIFY
+        value: "0"
+      # Чтобы заказы с сайта приходили в Telegram, впишите значения в панели Render
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
