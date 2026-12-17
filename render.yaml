@@ -16,6 +16,9 @@ services:
       # Пароль от админки /admin.html (впишите в панели Render → Environment)
       - key: ADMIN_PASSWORD
         sync: false
+      # Ключ Gemini для помощника Вольтика (впишите в панели Render → Environment)
+      - key: GEMINI_API_KEY
+        sync: false
       # Чтобы заказы с сайта приходили в Telegram, впишите значения в панели Render
       - key: TELEGRAM_BOT_TOKEN
         sync: false

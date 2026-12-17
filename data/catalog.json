@@ -765,6 +765,51 @@
       "created_at": "2026-12-17",
       "updated_at": "2026-12-17T14:24:18.810Z",
       "deleted_at": null
+    },
+    {
+      "slug": "kirill-kirill",
+      "name": "Кирилл",
+      "brand": "Кирилл",
+      "category": "smartphones",
+      "price": 777,
+      "old_price": 999,
+      "rating": 5,
+      "reviews": 100,
+      "stock": 12,
+      "badge": "Скидка",
+      "popularity": 100,
+      "photo": "",
+      "photo_author": null,
+      "photo_alt": "Кирилл",
+      "photo_focus": null,
+      "short": "Кирилл",
+      "description": "Кирилл",
+      "specs": {
+        "Процессор": "Кирилл",
+        "Память": "Кирилл",
+        "Камера": "Кирилл",
+        "Аккумулятор": "Кирилл",
+        "Защита": "Кирилл",
+        "Вес": "Кирилл",
+        "Экран": "Кирилл"
+      },
+      "in_box": [
+        "Адаптер 30 Вт",
+        "Аудиокабель 3,5 мм",
+        "Браслет",
+        "Кирилл"
+      ],
+      "warranty": 0,
+      "tags": "Кирилл",
+      "highlights": [
+        "Стилус",
+        "Шумоподавление",
+        "Компактный"
+      ],
+      "gaming": true,
+      "created_at": "2026-12-17",
+      "updated_at": "2026-12-17T15:08:25.481Z",
+      "deleted_at": null
     }
   ]
 }

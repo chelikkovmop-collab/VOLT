@@ -2,6 +2,7 @@
 // Его заряд показывает, сколько осталось до бесплатной доставки:
 // чем больше в корзине, тем сильнее он заряжен. Реагирует на действия покупателя.
 
+import { initAssistant, toggleChat, isChatOpen } from './assistant.js';
 import { draggableDock } from './drag.js';
 
 let uid = 0;
@@ -38,6 +39,14 @@ const TIPS = [
   'Закажите до 18:00, и курьер привезёт завтра.',
   'Сердечко сохраняет товар в избранное, даже если закрыть вкладку.',
 ];
+
+// Совет Вольтика под каждую страницу: показывается один раз за визит
+const PAGE_TIPS = {
+  home: 'Я умею подбирать технику! Нажмите на меня и расскажите, что ищете.',
+  catalog: 'Отметьте 2–4 товара значком ⇄, и я покажу их сравнение таблицей. Сомневаетесь? Спросите меня.',
+  product: 'Хотите узнать, чем этот товар лучше похожих? Нажмите на меня.',
+  about: 'Есть вопрос про доставку или гарантию? Спросите меня.',
+};
 
 let el = null;
 let bubbleTimer = null;
@@ -84,7 +93,7 @@ export function deliveryLine(sum, fmt) {
 }
 
 /** Плавающий Вольтик в углу экрана */
-export function initMascot({ fmt, getSum, free = 5000 }) {
+export function initMascot({ fmt, getSum, free = 5000, page = '', openCompare = null }) {
   freeFrom = free;
   let hidden = false;
   try { hidden = sessionStorage.getItem('volt:mascot') === 'off'; } catch { /* ок */ }
@@ -98,17 +107,51 @@ export function initMascot({ fmt, getSum, free = 5000 }) {
   if (hidden) el.classList.add('is-off');
   draggableDock(el, el.querySelector('.volt-btn'));
 
+  // ИИ-помощник: если на сервере есть ключ Gemini, клик открывает чат, иначе — подсказки
+  let aiOn = false;
+  fetch('/api/config').then((r) => r.json()).then((c) => { aiOn = Boolean(c.assistant); }).catch(() => {});
+  initAssistant({
+    page, dock: el, openCompare,
+    avatar: mascotSVG('idle', .6),
+    mood: (m, ms) => moodSet(m, ms),
+    say: (t, m) => mascotSay(t, m),
+  });
+
   let tip = 0;
   el.querySelector('.volt-btn').addEventListener('click', async () => {
     if (el.classList.contains('is-off')) {
       el.classList.remove('is-off');
       try { sessionStorage.removeItem('volt:mascot'); } catch { /* ок */ }
     }
+    if (aiOn) {
+      el.classList.remove('is-talking');
+      toggleChat();
+      return;
+    }
     const sum = await getSum();
     const text = tip % 2 === 0 ? deliveryLine(sum, fmt) : TIPS[(tip >> 1) % TIPS.length];
     tip++;
     mascotSay(text, sum >= freeFrom ? 'party' : 'happy');
   });
+  // клик по облачку с советом тоже открывает чат
+  el.querySelector('.volt-bubble p').addEventListener('click', () => { if (aiOn) { el.classList.remove('is-talking'); toggleChat(true); } });
+
+  // Вольтик «выходит» с советом к месту (один раз на странице за визит)
+  const tipKey = `volt:tip:${page}`;
+  let tipShown = false;
+  try { tipShown = Boolean(sessionStorage.getItem(tipKey)); } catch { /* ок */ }
+  if (PAGE_TIPS[page] && !tipShown) {
+    setTimeout(() => {
+      if (!el || el.classList.contains('is-off') || el.classList.contains('is-talking') || isChatOpen()) return;
+      try { sessionStorage.setItem(tipKey, '1'); } catch { /* ок */ }
+      el.classList.add('is-walking');
+      setTimeout(() => {
+        el.classList.remove('is-walking');
+        mascotSay(PAGE_TIPS[page], 'happy', { hold: 7000 });
+      }, window.voltReduced() ? 0 : 1300);
+    }, 9000);
+  }
+
   el.querySelector('.volt-close').addEventListener('click', (e) => {
     e.stopPropagation();
     el.classList.remove('is-talking');
@@ -128,7 +171,7 @@ export function initMascot({ fmt, getSum, free = 5000 }) {
   try {
     if (!localStorage.getItem('volt:hello')) {
       localStorage.setItem('volt:hello', '1');
-      setTimeout(() => mascotSay('Привет, я Вольтик! Мой заряд показывает, сколько осталось до бесплатной доставки. Меня можно перетащить.', 'happy', { hold: 6500 }), 1500);
+      setTimeout(() => mascotSay('Привет, я Вольтик! Нажмите на меня, и я помогу подобрать технику. А мой заряд показывает, сколько осталось до бесплатной доставки.', 'happy', { hold: 6500 }), 1500);
     }
   } catch { /* ок */ }
 }

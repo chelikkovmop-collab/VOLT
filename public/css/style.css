@@ -1199,3 +1199,90 @@ html.is-admin .admin-hide { display: none !important; }
 .footer-staff { display: inline-flex; align-items: center; gap: 6px; }
 .footer-staff svg { width: 15px; height: 15px; }
 html.is-admin .main-nav .admin-only { color: var(--green); }
+
+/* ---------- Вольтик: прогулка с советом ---------- */
+.volt-dock.is-walking .volt-btn { animation: volt-walk 1.3s var(--ease-in-out); }
+@keyframes volt-walk {
+  0% { transform: none; }
+  15% { transform: translateX(-26px) translateY(-8px) rotate(-6deg); }
+  30% { transform: translateX(-52px) rotate(4deg); }
+  45% { transform: translateX(-78px) translateY(-8px) rotate(-6deg); }
+  65% { transform: translateX(-52px) rotate(4deg); }
+  85% { transform: translateX(-20px) translateY(-6px) rotate(-3deg); }
+  100% { transform: none; }
+}
+.volt-dock.on-left.is-walking .volt-btn { animation-name: volt-walk-r; }
+@keyframes volt-walk-r {
+  0% { transform: none; } 15% { transform: translateX(26px) translateY(-8px) rotate(6deg); } 30% { transform: translateX(52px) rotate(-4deg); }
+  45% { transform: translateX(78px) translateY(-8px) rotate(6deg); } 65% { transform: translateX(52px) rotate(-4deg); } 85% { transform: translateX(20px) translateY(-6px) rotate(3deg); } 100% { transform: none; }
+}
+.volt-bubble p { cursor: pointer; }
+.volt-dock.is-chatting .volt-btn { transform: translateY(-3px); }
+.volt-dock.is-chatting .volt-bubble { display: none; }
+
+/* ---------- Чат с Вольтиком ---------- */
+.vchat {
+  position: fixed; right: 18px; bottom: 112px; z-index: 66;
+  width: min(390px, calc(100vw - 24px)); height: min(580px, calc(100vh - 150px));
+  display: flex; flex-direction: column;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-panel);
+  box-shadow: 0 28px 60px -24px rgba(0, 0, 0, .45);
+  opacity: 0; visibility: hidden; transform: translateY(14px) scale(.97); transform-origin: bottom right;
+  transition: opacity .2s, transform .32s var(--ease-out), visibility 0s .32s;
+}
+.vchat.on-left { right: auto; left: 18px; transform-origin: bottom left; }
+.vchat.is-open { opacity: 1; visibility: visible; transform: none; transition: opacity .2s, transform .32s var(--ease-out); }
+.vchat-head { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 14px; border-bottom: 1px solid var(--line); }
+.vchat-ava { width: 30px; flex: none; }
+.vchat-ava .volt { width: 100%; height: auto; }
+.vchat-head div { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
+.vchat-head b { font-family: var(--font-head); font-size: 17px; }
+.vchat-head small { color: var(--muted); font-size: 12.5px; }
+.vchat-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--ink-2); }
+.vchat-icon:hover { background: var(--sunken); color: var(--ink); }
+.vchat-icon svg { width: 18px; height: 18px; }
+.vchat-log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; }
+.vmsg { max-width: 88%; animation: vmsg-in .28s var(--ease-out); }
+@keyframes vmsg-in { from { opacity: 0; transform: translateY(6px); } }
+.vmsg p { margin: 0; padding: 9px 13px; border-radius: 14px; font-size: 14.5px; line-height: 1.45; white-space: pre-line; }
+.vmsg.is-bot p { background: var(--sunken); border-bottom-left-radius: 4px; }
+.vmsg.is-user { align-self: flex-end; }
+.vmsg.is-user p { background: var(--green); color: var(--green-ink); border-bottom-right-radius: 4px; }
+.vmsg.is-error p { background: var(--red-soft); color: var(--red); }
+.vmsg.is-typing { display: flex; gap: 4px; padding: 12px 14px; background: var(--sunken); border-radius: 14px; border-bottom-left-radius: 4px; width: max-content; }
+.vmsg.is-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: vdot 1s infinite; }
+.vmsg.is-typing i:nth-child(2) { animation-delay: .15s; } .vmsg.is-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes vdot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+.vchat-prods { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.vchat-prod { display: grid; grid-template-columns: 46px minmax(0, 1fr) 34px; align-items: center; gap: 10px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: border-color .2s; }
+.vchat-prod:hover { border-color: var(--green); }
+.vchat-ph { width: 46px; height: 54px; border-radius: 8px; overflow: hidden; background: var(--sunken); }
+.vchat-ph img { width: 100%; height: 100%; object-fit: cover; }
+.vchat-pinfo { min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; line-height: 1.3; }
+.vchat-pinfo a { font-weight: 600; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.vchat-pinfo a:hover { color: var(--green); }
+.vchat-pinfo s { color: var(--muted); font-size: 12px; }
+.vchat-pinfo em { font-style: normal; color: var(--red); font-size: 12px; }
+.vchat-cmp { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--ink-2); }
+.vchat-cmp svg { width: 18px; height: 18px; }
+.vchat-cmp:hover { background: var(--sunken); }
+.vchat-cmp[aria-pressed="true"] { background: var(--green-soft); color: var(--green); }
+.vchat-compare { margin-top: 8px; }
+.vchat-sugg { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
+.vchat-sugg:empty { display: none; }
+.vchat-sugg .chip { height: auto; min-height: 32px; padding: 6px 12px; font-size: 13px; text-align: left; white-space: normal; }
+.vchat-form { display: flex; align-items: flex-end; gap: 8px; padding: 10px 10px 6px 14px; border-top: 1px solid var(--line); }
+.vchat-form textarea {
+  flex: 1; resize: none; min-height: 40px; max-height: 120px; padding: 9px 12px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: var(--bg); outline: 0; line-height: 1.4; font-size: 14.5px;
+}
+.vchat-form textarea:focus { border-color: var(--green); }
+.vchat-send { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--green); color: var(--green-ink); transition: opacity .2s, transform .12s; }
+.vchat-send:disabled { opacity: .35; cursor: default; }
+.vchat-send:not(:disabled):active { transform: scale(.92); }
+.vchat-send svg { width: 18px; height: 18px; }
+.vchat-note { margin: 0; padding: 0 14px 10px; font-size: 11.5px; color: var(--muted); }
+@media (max-width: 720px) {
+  .vchat, .vchat.on-left { left: 8px; right: 8px; bottom: 8px; width: auto; height: min(78vh, calc(100vh - 80px)); z-index: 90; transform-origin: bottom center; }
+}
+html[data-motion="off"] .vchat, html[data-motion="off"] .vmsg, html[data-motion="off"] .volt-dock.is-walking .volt-btn { animation: none !important; transition: none !important; }

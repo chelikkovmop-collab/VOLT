@@ -693,7 +693,7 @@ export function initPage(page) {
   applyTheme();
   $$('[data-search]').forEach(attachSearch);
   document.addEventListener('click', (e) => { if (e.target.closest('.header-actions [data-open-compare]')) openCompare(); });
-  initMascot({ fmt, getSum: cartSum, free: 5000 });
+  initMascot({ fmt, getSum: cartSum, free: 5000, page, openCompare });
   initFx();
   updateCounters();
   renderCompareBar();

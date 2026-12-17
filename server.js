@@ -9,6 +9,7 @@ const { makePdf, appendJournal, writeJournalHtml, ORDERS_DIR } = require('./lib/
 const { notifyNewOrder } = require('./lib/notify');
 const { writeExcelFile } = require('./lib/report');
 const adminRouter = require('./lib/admin');
+const { handleAssistant, assistantEnabled } = require('./lib/assistant');
 
 if (seed()) console.log('✓ База была пустой — заполнили товарами');
 syncHighlights();
@@ -75,7 +76,10 @@ app.get('/api/photo-credits', (req, res) => {
 });
 
 // ── Настройки магазина (доставка, рассрочка) ──────────────
-app.get('/api/config', (req, res) => res.json(CONFIG));
+app.get('/api/config', (req, res) => res.json({ ...CONFIG, assistant: assistantEnabled() }));
+
+// ── Вольтик: ИИ-помощник (Gemini) ─────────────────────────
+app.post('/api/assistant', handleAssistant);
 
 // ── Категории с количеством товаров ───────────────────────
 app.get('/api/categories', (req, res) => {
