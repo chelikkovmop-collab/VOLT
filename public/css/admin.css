@@ -335,3 +335,8 @@ body.admin .volt-dock, body.admin .compare-bar { display: none !important; }
 
 html[data-motion="off"] .a-prow, html[data-motion="off"] .a-order, html[data-motion="off"] .a-sheet-panel,
 html[data-motion="off"] .a-tag, html[data-motion="off"] .a-spec { animation: none !important; transition: none !important; }
+
+/* Удалить (soft delete) */
+.a-del:hover { color: var(--red); background: var(--red-soft); }
+.a-sheet-head [data-delete]:hover { color: var(--red); background: var(--red-soft); }
+@media (max-width: 760px) { .a-sheet-head .hide-sm { display: none; } }

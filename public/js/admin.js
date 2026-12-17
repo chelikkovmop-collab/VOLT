@@ -167,12 +167,15 @@ async function viewProducts() {
     <div class="a-bar">
       <div class="a-search">${icons.search}<input class="input" type="search" placeholder="Поиск по названию или бренду" value="${esc(state.q)}" data-q></div>
       <div class="a-cats" data-cats></div>
-      <label class="switch a-hidden-toggle"><span>Скрытые <b data-hidden-n></b></span><input type="checkbox" data-show-hidden ${state.showHidden ? 'checked' : ''}></label>
+      <div class="segmented a-seg2" data-pview>
+        <button data-v="live">На сайте <b data-live-n></b></button>
+        <button data-v="deleted">${icons.trash}Удалённые <b data-hidden-n></b></button>
+      </div>
       <button class="btn btn-primary" data-new>${icons.plus}Добавить товар</button>
     </div>
     <div class="a-list" data-plist><div class="a-loading">Загружаем товары…</div></div>`;
   $('[data-q]').oninput = (e) => { state.q = e.target.value; renderProducts(); };
-  $('[data-show-hidden]').onchange = (e) => { state.showHidden = e.target.checked; renderProducts(); };
+  $$('[data-pview] button').forEach((b) => { b.onclick = () => { state.showHidden = b.dataset.v === 'deleted'; renderProducts(); }; });
   $('[data-new]').onclick = () => openEditor(null);
   await loadProducts();
 }
@@ -189,6 +192,8 @@ function renderProducts() {
   setCount('products', all.filter((p) => !p.deleted_at).length);
   const hiddenN = all.filter((p) => p.deleted_at).length;
   $('[data-hidden-n]').textContent = hiddenN || '';
+  $('[data-live-n]').textContent = all.length - hiddenN || '';
+  $$('[data-pview] button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === 'deleted') === state.showHidden)));
 
   const cats = state.meta.categories;
   $('[data-cats]').innerHTML = [{ slug: '', name: 'Все' }, ...cats].map((c) => {
@@ -203,7 +208,7 @@ function renderProducts() {
     && (!q || `${p.name} ${p.brand}`.toLowerCase().includes(q)));
 
   if (!rows.length) {
-    list.innerHTML = `<div class="a-empty">${state.showHidden ? '<h3>Скрытых товаров нет</h3><p>Здесь появятся товары, которые вы скроете с сайта.</p>'
+    list.innerHTML = `<div class="a-empty">${state.showHidden ? '<h3>Удалённых товаров нет</h3><p>Здесь появятся товары, которые вы удалите. Их можно восстановить или удалить навсегда.</p>'
       : `<h3>Ничего не нашлось</h3><p>Попробуйте другой запрос или добавьте товар.</p><button class="btn btn-primary" data-new2>${icons.plus}Добавить товар</button>`}</div>`;
     $('[data-new2]')?.addEventListener('click', () => openEditor(null));
     return;
@@ -214,7 +219,7 @@ function renderProducts() {
       <button class="a-thumb" data-edit title="Изменить"><img src="${p.image}" alt="" loading="lazy" ${p.photo_focus ? `style="object-position:${esc(p.photo_focus)}"` : ''}></button>
       <div class="a-pname">
         <button class="a-link" data-edit>${esc(p.name)}</button>
-        <small>${esc(p.brand)}, ${esc((catName[p.category] || p.category).toLowerCase())}${p.deleted_at ? ' <span class="a-pill is-muted">Скрыт с сайта</span>' : ''}</small>
+        <small>${esc(p.brand)}, ${esc((catName[p.category] || p.category).toLowerCase())}${p.deleted_at ? ' <span class="a-pill is-muted">Удалён, на сайте не виден</span>' : ''}</small>
       </div>
       <div class="a-price"><b>${fmt(p.price)}</b>${p.old_price ? `<s>${fmt(p.old_price)}</s>` : ''}</div>
       <div class="a-stock${p.stock === 0 ? ' is-zero' : p.stock <= 5 ? ' is-low' : ''}" title="Сколько на складе">
@@ -222,12 +227,12 @@ function renderProducts() {
       </div>
       <div class="a-actions">
         ${p.deleted_at
-          ? `<button class="btn btn-line btn-sm" data-restore>${icons.undo}Вернуть на сайт</button>
-             <button class="a-icon-btn is-danger" data-hard title="Удалить навсегда">${icons.trash}</button>`
+          ? `<button class="btn btn-line btn-sm" data-restore>${icons.undo}Восстановить</button>
+             <button class="btn btn-quiet btn-sm a-del" data-hard title="Hard delete: стереть без возможности вернуть">${icons.trash}Удалить навсегда</button>`
           : `<button class="btn btn-line btn-sm" data-edit>${icons.edit}<span>Изменить</span></button>
              <button class="a-icon-btn" data-copy title="Создать похожий">${icons.copy}</button>
              <a class="a-icon-btn" href="/product.html?id=${encodeURIComponent(p.slug)}" title="Открыть на сайте">${icons.external}</a>
-             <button class="a-icon-btn" data-hide title="Скрыть с сайта">${icons.eyeOff}</button>`}
+             <button class="btn btn-quiet btn-sm a-del" data-hide title="Удалить (потом можно восстановить)">${icons.trash}<span>Удалить</span></button>`}
       </div>
     </article>`).join('');
 
@@ -239,13 +244,13 @@ function renderProducts() {
       await req('POST', `/products/${p.id}/hide`);
       p.deleted_at = new Date().toISOString();
       animateOut(row, renderProducts);
-      toast(`«${p.name}» скрыт с сайта`, { action: 'Отменить', onAction: async () => { await req('POST', `/products/${p.id}/restore`); p.deleted_at = null; renderProducts(); } });
+      toast(`«${p.name}» удалён`, { action: 'Восстановить', onAction: async () => { await req('POST', `/products/${p.id}/restore`); p.deleted_at = null; renderProducts(); } });
     });
     $('[data-restore]', row)?.addEventListener('click', async () => {
       await req('POST', `/products/${p.id}/restore`);
       p.deleted_at = null;
       animateOut(row, renderProducts);
-      toast(`«${p.name}» снова на сайте`);
+      toast(`«${p.name}» восстановлен и снова на сайте`);
     });
     $('[data-hard]', row)?.addEventListener('click', async () => {
       if (!await confirmBox({ title: 'Удалить товар навсегда?', text: `«${p.name}» и его фото будут удалены. Вернуть не получится. Старые заказы с этим товаром останутся.`, ok: 'Удалить навсегда', danger: true })) return;
@@ -300,6 +305,7 @@ function openEditor(product, { copy = false } = {}) {
         <button class="a-icon-btn" data-close aria-label="Закрыть">${icons.close}</button>
         <h2>${isNew ? (copy ? 'Похожий товар' : 'Новый товар') : 'Изменить товар'}</h2>
         <span class="a-dirty" data-dirty>Есть изменения</span>
+        ${isNew ? '' : `<button class="btn btn-quiet" data-delete title="Удалить (потом можно восстановить)">${icons.trash}<span class="hide-sm">Удалить</span></button>`}
         <button class="btn btn-primary" data-save>${icons.check}Сохранить</button>
       </header>
       <div class="a-sheet-body">
@@ -658,6 +664,13 @@ function openEditor(product, { copy = false } = {}) {
   document.addEventListener('keydown', onKey);
   $$('[data-close]', sheet).forEach((b) => { b.onclick = () => close(); });
   $('[data-save]', sheet).onclick = save;
+  $('[data-delete]', sheet)?.addEventListener('click', async () => {
+    await req('POST', `/products/${product.id}/hide`);
+    dirty = false;
+    close(true);
+    await loadProducts();
+    toast(`«${product.name}» удалён`, { action: 'Восстановить', onAction: async () => { await req('POST', `/products/${product.id}/restore`); await loadProducts(); } });
+  });
   setTimeout(() => (isNew ? form.name : null)?.focus(), 250);
 }
 
@@ -687,7 +700,7 @@ async function viewOrders() {
     <div class="a-bar">
       <div class="segmented a-seg2" data-oview>
         <button data-v="active">Заказы <b data-n="active"></b></button>
-        <button data-v="trash">${icons.trash}Корзина <b data-n="trash"></b></button>
+        <button data-v="trash">${icons.trash}Удалённые <b data-n="trash"></b></button>
       </div>
       <div class="a-search">${icons.search}<input class="input" type="search" placeholder="Номер, имя, телефон или C-0001" data-oq></div>
     </div>
@@ -718,7 +731,7 @@ function renderOrders() {
   const trash = state.ordersView === 'trash';
 
   const chips = $('[data-schips]');
-  chips.innerHTML = trash ? '<p class="a-hint">Заказы в корзине не видны в работе, но остаются в Excel серыми (Soft delete). «Удалить навсегда» стирает заказ совсем (Hard delete).</p>'
+  chips.innerHTML = trash ? '<p class="a-hint">Удалённые заказы не видны в работе, но остаются в Excel серыми (Soft delete). Их можно восстановить. «Удалить навсегда» стирает заказ совсем (Hard delete).</p>'
     : [['', 'Все', counts.active], ...state.meta.statuses.map((s) => [s, s, counts.byStatus[s] || 0])]
       .map(([v, label, n]) => `<button class="chip" data-sf="${v}" aria-pressed="${state.statusFilter === v}">${label} <span class="n">${n || ''}</span></button>`).join('');
   $$('[data-sf]', chips).forEach((b) => { b.onclick = () => { state.statusFilter = b.dataset.sf; renderOrders(); }; });
@@ -728,7 +741,7 @@ function renderOrders() {
     && (!q || `${o.number} ${o.customer_name || o.name} ${o.phone} ${o.customer_code}`.toLowerCase().includes(q)));
 
   if (!rows.length) {
-    list.innerHTML = `<div class="a-empty"><h3>${trash ? 'Корзина пуста' : items.length ? 'Таких заказов нет' : 'Заказов пока нет'}</h3><p>${trash ? 'Сюда попадают заказы, которые вы удалите.' : items.length ? 'Измените фильтр или поиск.' : 'Когда покупатель оформит заказ, он появится здесь, в Excel и в уведомлениях.'}</p></div>`;
+    list.innerHTML = `<div class="a-empty"><h3>${trash ? 'Удалённых заказов нет' : items.length ? 'Таких заказов нет' : 'Заказов пока нет'}</h3><p>${trash ? 'Сюда попадают заказы, которые вы удалите. Отсюда их можно восстановить.' : items.length ? 'Измените фильтр или поиск.' : 'Когда покупатель оформит заказ, он появится здесь, в Excel и в уведомлениях.'}</p></div>`;
     return;
   }
   const now = Date.now();
@@ -761,8 +774,8 @@ function renderOrders() {
         <span class="a-o-actions">
           ${o.has_receipt ? `<a class="btn btn-quiet btn-sm" href="/api/admin/orders/${o.id}/receipt" target="_blank">${icons.file}Чек</a>` : ''}
           ${trash
-            ? `<button class="btn btn-line btn-sm" data-restore>${icons.undo}Вернуть</button><button class="btn btn-danger btn-sm" data-hard>${icons.trash}Удалить навсегда</button>`
-            : `<button class="btn btn-quiet btn-sm" data-soft>${icons.trash}В корзину</button>`}
+            ? `<button class="btn btn-line btn-sm" data-restore>${icons.undo}Восстановить</button><button class="btn btn-danger btn-sm" data-hard>${icons.trash}Удалить навсегда</button>`
+            : `<button class="btn btn-quiet btn-sm" data-soft>${icons.trash}Удалить</button>`}
         </span>
       </div>
     </article>`;
@@ -783,12 +796,12 @@ function renderOrders() {
     $('[data-soft]', el)?.addEventListener('click', async () => {
       await req('POST', `/orders/${o.id}/delete`);
       animateOut(el, loadOrders);
-      toast(`${o.number} в корзине`, { action: 'Отменить', onAction: async () => { await req('POST', `/orders/${o.id}/restore`); loadOrders(); } });
+      toast(`${o.number} удалён`, { action: 'Восстановить', onAction: async () => { await req('POST', `/orders/${o.id}/restore`); loadOrders(); } });
     });
     $('[data-restore]', el)?.addEventListener('click', async () => {
       await req('POST', `/orders/${o.id}/restore`);
       animateOut(el, loadOrders);
-      toast(`${o.number} вернули в заказы`);
+      toast(`${o.number} восстановлен`);
     });
     $('[data-hard]', el)?.addEventListener('click', async () => {
       if (!await confirmBox({ title: `Удалить ${o.number} навсегда?`, text: 'Заказ и его PDF-чек будут стёрты. В Excel останется только запись «удалён». Вернуть не получится.', ok: 'Удалить навсегда', danger: true })) return;
