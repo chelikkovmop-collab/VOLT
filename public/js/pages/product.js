@@ -68,12 +68,14 @@ async function main() {
         <button class="g-arrow g-prev" data-go="-1" aria-label="Предыдущий товар">${icons.back}</button>
         <button class="g-arrow g-next" data-go="1" aria-label="Следующий товар">${icons.arrow}</button>
         <div class="g-dots" id="g-dots"></div>
-        <p class="credit">Фото: <a href="${p.photo_page}" target="_blank" rel="noopener">${p.photo_author ? esc(p.photo_author) : 'Wikimedia Commons'}</a></p>
+        ${p.photo_page ? `<p class="credit">Фото: <a href="${p.photo_page}" target="_blank" rel="noopener">${p.photo_author ? esc(p.photo_author) : 'Wikimedia Commons'}</a></p>`
+          : p.photo_author ? `<p class="credit">Фото: ${esc(p.photo_author)}</p>` : ''}
       </div>
 
       <div>
         <div class="p-brand">${esc(p.brand)}</div>
         <h1 class="p-name">${esc(p.name)}</h1>
+        <a class="btn btn-line btn-sm admin-only p-admin-edit" href="admin.html#edit=${p.id}">${icons.edit}Изменить товар</a>
         ${highlights(p, 'hl-lg')}
         <div class="p-meta">
           ${rating(p)}

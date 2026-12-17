@@ -1,53 +1,51 @@
 /* ==========================================================
    Вольт — магазин техники, Бишкек
-   Шрифты: Nunito и Onest (хранятся локально в /fonts).
-   Цвета: светлый серо-зелёный фон, тёмно-зелёный для действий,
-   жёлтый ценник — только для скидок и логотипа.
+   Шрифты: Tektur и Fira Sans (хранятся локально в /fonts).
+   Цвета: пять «электрических» тем (Вольт, Ом, Ампер, Ватт, Тесла),
+   переменная --green — цвет действий в текущей теме, --tag — ценники и логотип.
    ========================================================== */
 
-/* ---------- Шрифты: Nunito — заголовки, Onest — текст (лежат в /fonts) ---------- */
-@font-face { font-family: 'Nunito'; font-weight: 600; font-display: swap; src: url(/fonts/nunito-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Nunito'; font-weight: 600; font-display: swap; src: url(/fonts/nunito-cyrillic-600-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: 'Nunito'; font-weight: 700; font-display: swap; src: url(/fonts/nunito-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Nunito'; font-weight: 700; font-display: swap; src: url(/fonts/nunito-cyrillic-700-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: 'Nunito'; font-weight: 800; font-display: swap; src: url(/fonts/nunito-latin-800-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Nunito'; font-weight: 800; font-display: swap; src: url(/fonts/nunito-cyrillic-800-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: 'Onest'; font-weight: 400; font-display: swap; src: url(/fonts/onest-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Onest'; font-weight: 400; font-display: swap; src: url(/fonts/onest-cyrillic-400-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: 'Onest'; font-weight: 500; font-display: swap; src: url(/fonts/onest-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Onest'; font-weight: 500; font-display: swap; src: url(/fonts/onest-cyrillic-500-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: 'Onest'; font-weight: 600; font-display: swap; src: url(/fonts/onest-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Onest'; font-weight: 600; font-display: swap; src: url(/fonts/onest-cyrillic-600-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: 'Onest'; font-weight: 700; font-display: swap; src: url(/fonts/onest-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: 'Onest'; font-weight: 700; font-display: swap; src: url(/fonts/onest-cyrillic-700-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+/* ---------- Шрифты: Tektur — заголовки и логотип, Fira Sans — текст (лежат в /fonts) ---------- */
+@font-face { font-family: 'Tektur'; font-weight: 600; font-display: swap; src: url(/fonts/tektur-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Tektur'; font-weight: 600; font-display: swap; src: url(/fonts/tektur-cyrillic-600-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Tektur'; font-weight: 700; font-display: swap; src: url(/fonts/tektur-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Tektur'; font-weight: 700; font-display: swap; src: url(/fonts/tektur-cyrillic-700-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Fira Sans'; font-weight: 400; font-display: swap; src: url(/fonts/fira-sans-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Fira Sans'; font-weight: 400; font-display: swap; src: url(/fonts/fira-sans-cyrillic-400-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Fira Sans'; font-weight: 500; font-display: swap; src: url(/fonts/fira-sans-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Fira Sans'; font-weight: 500; font-display: swap; src: url(/fonts/fira-sans-cyrillic-500-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Fira Sans'; font-weight: 600; font-display: swap; src: url(/fonts/fira-sans-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Fira Sans'; font-weight: 600; font-display: swap; src: url(/fonts/fira-sans-cyrillic-600-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Fira Sans'; font-weight: 700; font-display: swap; src: url(/fonts/fira-sans-latin-700-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Fira Sans'; font-weight: 700; font-display: swap; src: url(/fonts/fira-sans-cyrillic-700-normal.woff2) format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 
 /* ---------- Цвета и размеры ---------- */
 :root {
-  --bg: #eef1ec;
-  --surface: #f8f9f6;
-  --sunken: #e3e8e1;
-  --ink: #2a302b;
-  --ink-2: #545c56;
-  --muted: #7d867f;
-  --line: #d9dfd7;
-  --line-2: #c3cbc1;
-  --green: #3f7a5e;
-  --green-hover: #356a51;
-  --green-ink: #f5f9f6;
-  --green-soft: #dceadf;
-  --tag: #f1d57e;
-  --tag-ink: #4a3b08;
-  --red: #b5584a;
-  --red-soft: #f3e1dc;
-  --amber: #9a6e1c;
-  --top: #dde6dc;
+  --bg: #e9ecef;
+  --surface: #f6f7f9;
+  --sunken: #dde1e6;
+  --ink: #15181c;
+  --ink-2: #444b54;
+  --muted: #6f7782;
+  --line: #d2d7dd;
+  --line-2: #b9c0c8;
+  --green: #1f4fe0;
+  --green-hover: #1a43c0;
+  --green-ink: #ffffff;
+  --green-soft: #dbe4ff;
+  --tag: #e4ff3f;
+  --tag-ink: #1a1d05;
+  --red: #c2412d;
+  --red-soft: #f6ded9;
+  --amber: #8a6400;
+  --top: #dde1e6;
 
   --r-photo: 14px;
   --r-ctl: 12px;
   --r-panel: 18px;
 
-  --font: 'Onest', 'Segoe UI', system-ui, sans-serif;
-  --font-head: 'Nunito', 'Onest', 'Segoe UI', sans-serif;
+  --font: 'Fira Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-head: 'Tektur', 'Fira Sans', 'Segoe UI', sans-serif;
   --wrap: 1240px;
   --header-h: 68px;
   --ease-out: cubic-bezier(.22, .8, .24, 1);
@@ -56,88 +54,95 @@
   color-scheme: light;
 }
 
-/* ---------- Темы оформления ---------- */
-/* «Шалфей» — тема по умолчанию (значения в :root выше) */
+/* ---------- Темы оформления ----------
+   Названы по электрическим единицам. «Вольт» — тема по умолчанию (значения в :root выше):
+   бетонно-серый фон, электрический синий для действий и вольтовый лимонный для ценников. */
 
-[data-theme="sand"] {
-  --bg: #f3efe7;
-  --surface: #fbf9f4;
-  --sunken: #ebe5d9;
-  --ink: #33302a;
-  --ink-2: #5d574c;
-  --muted: #8a8275;
-  --line: #e2dbcd;
-  --line-2: #cfc6b4;
-  --green: #3d5a78;
-  --green-hover: #334d67;
-  --green-ink: #f6f8fb;
-  --green-soft: #dde5ee;
-  --tag: #9fc0a6;
-  --tag-ink: #1f3626;
-  --top: #ebe5d9;
+[data-theme="om"] {
+  --bg: #e8eeea;
+  --surface: #f5f8f6;
+  --sunken: #d9e3dc;
+  --ink: #111a14;
+  --ink-2: #3d4b42;
+  --muted: #67766c;
+  --line: #cbd8cf;
+  --line-2: #b0c2b6;
+  --green: #0a7a50;
+  --green-hover: #07663f;
+  --green-ink: #ffffff;
+  --green-soft: #cfe8dc;
+  --tag: #ffd02e;
+  --tag-ink: #2a2100;
+  --red: #c2412d;
+  --red-soft: #f6ded9;
+  --amber: #8a6400;
+  --top: #d9e3dc;
   color-scheme: light;
 }
 
-[data-theme="sea"] {
-  --bg: #edf2f4;
-  --surface: #f8fbfc;
-  --sunken: #e0e9ed;
-  --ink: #26323a;
-  --ink-2: #4f5f69;
-  --muted: #7a8b95;
-  --line: #d6e1e6;
-  --line-2: #bfcfd7;
-  --green: #2f6f8a;
-  --green-hover: #285f77;
-  --green-ink: #f4fafc;
-  --green-soft: #d8eaf1;
-  --tag: #f2c98a;
-  --tag-ink: #46300b;
-  --top: #e0e9ed;
-  color-scheme: light;
-}
-
-[data-theme="graphite"] {
-  --bg: #1d1f22;
-  --surface: #25282c;
-  --sunken: #2d3135;
-  --ink: #e4e6e9;
-  --ink-2: #b4b9bf;
-  --muted: #8b9198;
-  --line: #34383d;
-  --line-2: #42474d;
-  --green: #a9b8ff;
-  --green-hover: #bcc8ff;
-  --green-ink: #171a26;
-  --green-soft: #2f3550;
-  --tag: #e7c873;
-  --tag-ink: #2c2306;
-  --red: #ee9a8f;
-  --red-soft: #3b2a28;
-  --amber: #e2b765;
-  --top: #25282c;
+[data-theme="amper"] {
+  --bg: #0e1116;
+  --surface: #161a21;
+  --sunken: #1e232c;
+  --ink: #e6ebf2;
+  --ink-2: #a9b3c1;
+  --muted: #7d8796;
+  --line: #252b35;
+  --line-2: #343c48;
+  --green: #38d6f5;
+  --green-hover: #66e1f8;
+  --green-ink: #04212a;
+  --green-soft: #12323d;
+  --tag: #ffd84a;
+  --tag-ink: #2a2100;
+  --red: #ff8a78;
+  --red-soft: #3a2220;
+  --amber: #f1b94f;
+  --top: #161a21;
   color-scheme: dark;
 }
 
-[data-theme="night"] {
-  --bg: #1b201d;
-  --surface: #222824;
-  --sunken: #2a312c;
-  --ink: #dfe5df;
-  --ink-2: #b2bbb3;
-  --muted: #8a948c;
-  --line: #313833;
-  --line-2: #3e4740;
-  --green: #86c2a1;
-  --green-hover: #9acfb1;
-  --green-ink: #15201a;
-  --green-soft: #2a3b31;
-  --tag: #d9be6b;
-  --tag-ink: #2c2306;
-  --red: #e39a8e;
-  --red-soft: #3b2a27;
-  --amber: #d9ae5f;
-  --top: #242b26;
+[data-theme="watt"] {
+  --bg: #15120d;
+  --surface: #1d1913;
+  --sunken: #262119;
+  --ink: #f1e9da;
+  --ink-2: #c2b49c;
+  --muted: #94876f;
+  --line: #2e2820;
+  --line-2: #3e3629;
+  --green: #ffb23e;
+  --green-hover: #ffc266;
+  --green-ink: #2a1a00;
+  --green-soft: #3d2e12;
+  --tag: #7fe3ff;
+  --tag-ink: #062430;
+  --red: #ff8f7a;
+  --red-soft: #3d2420;
+  --amber: #ffcf70;
+  --top: #1d1913;
+  color-scheme: dark;
+}
+
+[data-theme="tesla"] {
+  --bg: #120f19;
+  --surface: #1a1623;
+  --sunken: #231e2e;
+  --ink: #ece8f6;
+  --ink-2: #b8afcb;
+  --muted: #8a809f;
+  --line: #2a2436;
+  --line-2: #393047;
+  --green: #b493ff;
+  --green-hover: #c6adff;
+  --green-ink: #1b0f36;
+  --green-soft: #2e2448;
+  --tag: #5cf2c8;
+  --tag-ink: #062a20;
+  --red: #ff8fa0;
+  --red-soft: #3c2029;
+  --amber: #f0c065;
+  --top: #1a1623;
   color-scheme: dark;
 }
 
@@ -155,7 +160,7 @@ svg { display: block; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
-h1, h2, h3 { margin: 0; font-family: var(--font-head); font-weight: 800; letter-spacing: -.015em; line-height: 1.12; }
+h1, h2, h3 { margin: 0; font-family: var(--font-head); font-weight: 700; letter-spacing: -.005em; line-height: 1.1; }
 h1 { font-size: clamp(30px, 4.4vw, 52px); }
 h2 { font-size: clamp(22px, 2.4vw, 28px); }
 h3 { font-size: 17px; letter-spacing: -.01em; }
@@ -198,10 +203,10 @@ main { min-height: 60vh; padding-bottom: 80px; }
 .header-row { display: flex; align-items: center; gap: 22px; height: var(--header-h); }
 
 .logo { display: inline-flex; align-items: flex-start; gap: 3px; flex: none; color: var(--ink); }
-.logo-word { font-family: var(--font-head); font-weight: 800; font-size: 28px; letter-spacing: -.04em; line-height: 1; }
+.logo-word { font-family: var(--font-head); font-weight: 700; font-size: 27px; letter-spacing: -.01em; line-height: 1; }
 .logo-tag {
   position: relative; margin-top: -1px; padding: 2px 5px 2px 10px;
-  font-size: 10px; font-weight: 800; letter-spacing: .02em; line-height: 1.2;
+  font-size: 10px; font-weight: 700; letter-spacing: .02em; line-height: 1.2;
   background: var(--tag); color: var(--tag-ink);
   clip-path: polygon(5px 0, 100% 0, 100% 100%, 5px 100%, 0 50%);
   transform-origin: 0 50%;
@@ -355,7 +360,7 @@ mark { background: var(--tag); color: var(--tag-ink); padding: 0 1px; border-rad
 /* ценник со скидкой — жёлтая бирка, как в магазине */
 .tagline { position: absolute; top: 10px; left: 10px; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .price-tag {
-  display: inline-block; padding: 3px 8px 3px 13px; font-size: 13px; font-weight: 800; line-height: 1.2;
+  display: inline-block; padding: 3px 8px 3px 13px; font-size: 13px; font-weight: 700; line-height: 1.2;
   background: var(--tag); color: var(--tag-ink);
   clip-path: polygon(6px 0, 100% 0, 100% 100%, 6px 100%, 0 50%);
 }
@@ -366,7 +371,7 @@ mark { background: var(--tag); color: var(--tag-ink); padding: 0 1px; border-rad
 .rating b { font-weight: 600; color: var(--ink); }
 
 .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.price { font-family: var(--font-head); font-weight: 800; font-size: 20px; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.price { font-family: var(--font); font-weight: 700; font-size: 20px; letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .price-old { color: var(--muted); text-decoration: line-through; font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .monthly { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .stock { font-size: 13px; font-weight: 500; }
@@ -623,7 +628,7 @@ textarea.input { height: 76px; padding: 10px 12px; resize: vertical; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .success h1 { font-size: 34px; }
 .success p { margin-top: 10px; color: var(--ink-2); }
-.receipt-num { display: inline-block; margin-top: 18px; padding: 6px 14px 6px 22px; font-size: 22px; font-weight: 800; background: var(--tag); color: var(--tag-ink); clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); animation: tag-drop .5s var(--ease-out) .3s both; }
+.receipt-num { display: inline-block; margin-top: 18px; padding: 6px 14px 6px 22px; font-size: 22px; font-weight: 700; background: var(--tag); color: var(--tag-ink); clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); animation: tag-drop .5s var(--ease-out) .3s both; }
 @keyframes tag-drop { from { opacity: 0; transform: translateY(-14px) rotate(-6deg); } }
 .success .terms { margin-top: 24px; }
 .success .btn { margin-top: 28px; }
@@ -1176,3 +1181,21 @@ img { -webkit-user-drag: none; user-select: none; }
 .fchip svg { width: 17px; height: 17px; }
 .fchip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--green-ink); }
 .fchip[aria-pressed="true"] .n { color: inherit; opacity: .75; }
+
+/* новый товар без отзывов */
+.rating-new { color: var(--muted); font-size: 13px; }
+
+/* колонка с товарами не должна растягиваться из-за ленты быстрых фильтров */
+.catalog > section { min-width: 0; }
+
+/* названия товаров в карточках набраны текстовым шрифтом: так их легче читать */
+.item-name, .line-name { font-family: var(--font); font-weight: 600; letter-spacing: 0; }
+
+/* ---------- Режим администратора ---------- */
+html:not(.is-admin) .admin-only { display: none !important; }
+html.is-admin .admin-hide { display: none !important; }
+.tool-edit { color: var(--green); }
+.p-admin-edit { align-self: flex-start; margin: 10px 0 2px; }
+.footer-staff { display: inline-flex; align-items: center; gap: 6px; }
+.footer-staff svg { width: 15px; height: 15px; }
+html.is-admin .main-nav .admin-only { color: var(--green); }

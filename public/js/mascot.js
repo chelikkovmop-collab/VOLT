@@ -137,7 +137,7 @@ export function initMascot({ fmt, getSum, free = 5000 }) {
 export function confetti(origin) {
   if (window.voltReduced()) return;
   const r = origin.getBoundingClientRect();
-  const colors = ['#3f7a5e', '#f1d57e', '#86c2a1', '#e8a87c', '#9db8d9'];
+  const colors = ['#1f4fe0', '#e4ff3f', '#38d6f5', '#ffb23e', '#b493ff'];
   for (let i = 0; i < 46; i++) {
     const p = document.createElement('i');
     p.className = 'confetti';

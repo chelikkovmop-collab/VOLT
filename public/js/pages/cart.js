@@ -106,8 +106,8 @@ function formHtml() {
       <h2>Оформление</h2>
       <div class="form-error" id="form-error" role="alert"></div>
       <div class="field" data-field="name">
-        <label for="f-name">Имя</label>
-        <input class="input" id="f-name" name="name" autocomplete="name" value="${esc(f.name || '')}" required>
+        <label for="f-name">Имя и фамилия</label>
+        <input class="input" id="f-name" name="name" autocomplete="name" placeholder="Айбек Асанов" value="${esc(f.name || '')}" required>
         <div class="error"></div>
       </div>
       <div class="field" data-field="phone">

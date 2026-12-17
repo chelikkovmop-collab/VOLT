@@ -72,7 +72,7 @@ export function stockInfo(stock) {
 
 /** Фото товара с плавным появлением */
 export function photo(p, cls = '', { eager = false } = {}) {
-  return `<div class="ph ${cls}"><img src="${p.image}" alt="${esc(p.name)}" ${p.photo_focus ? `style="object-position:${esc(p.photo_focus)}"` : ''} ${eager ? '' : 'loading="lazy"'} decoding="async" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded')"></div>`;
+  return `<div class="ph ${cls}"><img src="${p.image}" alt="${esc(p.photo_alt || p.name)}" ${p.photo_focus ? `style="object-position:${esc(p.photo_focus)}"` : ''} ${eager ? '' : 'loading="lazy"'} decoding="async" onload="this.classList.add('is-loaded')" onerror="this.classList.add('is-loaded')"></div>`;
 }
 
 export function tags(p) {
@@ -90,10 +90,12 @@ export function highlights(p, cls = '') {
 }
 
 export function ratingLong(p) {
+  if (!p.reviews) return '<span class="rating rating-new">Пока без отзывов</span>';
   return `<span class="rating">${icons.star}<b>${p.rating.toFixed(1).replace('.', ',')}</b><span>${p.reviews} ${plural(p.reviews, ['отзыв', 'отзыва', 'отзывов'])}</span></span>`;
 }
 
 export function rating(p) {
+  if (!p.reviews) return '<span class="rating rating-new">Новый товар</span>';
   return `<span class="rating">${icons.star}<b>${p.rating.toFixed(1).replace('.', ',')}</b><span>(${p.reviews})</span></span>`;
 }
 
@@ -114,6 +116,7 @@ export function productCard(p, i = 0) {
     <div class="item-tools">
       <button class="tool" data-action="fav" data-id="${p.id}" aria-pressed="false" aria-label="В избранное" title="В избранное">${icons.heart}</button>
       <button class="tool" data-action="compare" data-id="${p.id}" aria-pressed="false" aria-label="Сравнить" title="Сравнить">${icons.compare}</button>
+      <a class="tool tool-edit admin-only" href="admin.html#edit=${p.id}" aria-label="Изменить товар" title="Изменить товар">${icons.edit}</a>
     </div>
     ${photo(p)}
     <div class="item-body">
@@ -304,18 +307,19 @@ onStoreChange((key) => {
 
 // ───────────────────────── Тема ─────────────────────────
 export const THEMES = [
-  { id: 'sage', name: 'Шалфей', bg: '#eef1ec', ac: '#3f7a5e' },
-  { id: 'sand', name: 'Песок', bg: '#f3efe7', ac: '#3d5a78' },
-  { id: 'sea', name: 'Море', bg: '#edf2f4', ac: '#2f6f8a' },
-  { id: 'graphite', name: 'Графит', bg: '#25282c', ac: '#a9b8ff' },
-  { id: 'night', name: 'Ночь', bg: '#222824', ac: '#86c2a1' },
+  { id: 'volt', name: 'Вольт', bg: '#e9ecef', ac: '#1f4fe0' },
+  { id: 'om', name: 'Ом', bg: '#e8eeea', ac: '#0a7a50' },
+  { id: 'amper', name: 'Ампер', bg: '#0e1116', ac: '#38d6f5' },
+  { id: 'watt', name: 'Ватт', bg: '#15120d', ac: '#ffb23e' },
+  { id: 'tesla', name: 'Тесла', bg: '#120f19', ac: '#b493ff' },
 ];
+// темы прошлых версий сайта
+const OLD_THEMES = { light: 'volt', sage: 'volt', sea: 'volt', sand: 'om', dark: 'amper', night: 'amper', graphite: 'amper' };
 function currentTheme() {
   let t = theme.get();
-  if (t === 'light') t = 'sage';
-  if (t === 'dark') t = 'night';
+  t = OLD_THEMES[t] || t;
   if (THEMES.some((x) => x.id === t)) return t;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'sage';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'amper' : 'volt';
 }
 let themeOrigin = null;
 function applyTheme(animated = false) {
@@ -343,7 +347,21 @@ export const LOGO = '<span class="logo-word">вольт</span><span class="logo-
 const NAV = [
   ['catalog', 'catalog.html', 'Каталог'],
   ['about', 'about.html', 'О магазине'],
+  ['admin', 'admin.html', 'Панель', 'admin-only'],
 ];
+
+// ─────────────── Режим администратора ───────────────
+// Если вошли в панель, на всех страницах появляются кнопки «Изменить» и пункт «Панель».
+// Класс ставим сразу из sessionStorage (без мигания), потом сверяем с сервером.
+export const isAdmin = () => document.documentElement.classList.contains('is-admin');
+export function setAdmin(on) {
+  document.documentElement.classList.toggle('is-admin', on);
+  try { if (on) sessionStorage.setItem('volt:admin', '1'); else sessionStorage.removeItem('volt:admin'); } catch { /* ок */ }
+}
+function checkAdmin() {
+  try { if (sessionStorage.getItem('volt:admin')) document.documentElement.classList.add('is-admin'); } catch { /* ок */ }
+  fetch('/api/admin/me').then((r) => r.json()).then((me) => setAdmin(Boolean(me.admin))).catch(() => {});
+}
 
 function searchMarkup(id, placeholder = 'Поиск по технике') {
   return `
@@ -366,7 +384,7 @@ function renderHeader(page) {
     <div class="wrap header-row">
       <a href="index.html" class="logo" aria-label="Вольт, на главную">${LOGO}</a>
       <nav class="main-nav" aria-label="Основное меню">
-        ${NAV.map(([key, href, label]) => `<a href="${href}" ${page === key ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
+        ${NAV.map(([key, href, label, cls = '']) => `<a href="${href}" class="${cls}" ${page === key ? 'aria-current="page"' : ''}>${label}</a>`).join('')}
       </nav>
       <div class="header-search">${searchMarkup('q-header')}</div>
       <div class="header-actions">
@@ -456,6 +474,7 @@ function renderFooter() {
       <div class="footer-bottom">
         <span>© ${new Date().getFullYear()} Вольт. Учебный проект AI Mastery</span>
         <a href="about.html#photos">Фото товаров: Wikimedia Commons</a>
+        <a href="admin.html" class="footer-staff">${icons.user}<span class="admin-hide">Вход для сотрудников</span><span class="admin-only">Панель управления</span></a>
       </div>
     </div>`;
   $('main').after(footer);
@@ -667,6 +686,7 @@ export async function openCompare() {
 
 // ───────────────────────── Запуск ─────────────────────────
 export function initPage(page) {
+  checkAdmin();
   $$('[data-icon]').forEach((el) => { el.innerHTML = icons[el.dataset.icon] || ''; });
   renderHeader(page);
   renderFooter();

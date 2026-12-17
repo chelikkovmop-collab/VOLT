@@ -2,11 +2,13 @@
 // Отдаёт страницы из папки public и данные о товарах через API.
 const path = require('node:path');
 const express = require('express');
-const { db, seed, syncHighlights } = require('./db');
+const { db, seed, syncHighlights, upsertCustomer, exportCatalog } = require('./db');
 const photos = require('./lib/photos');
 const { computeDeadlines } = require('./lib/deadlines');
 const { makePdf, appendJournal, writeJournalHtml, ORDERS_DIR } = require('./lib/receipt');
 const { notifyNewOrder } = require('./lib/notify');
+const { writeExcelFile } = require('./lib/report');
+const adminRouter = require('./lib/admin');
 
 if (seed()) console.log('✓ База была пустой — заполнили товарами');
 syncHighlights();
@@ -21,16 +23,17 @@ const CONFIG = {
 };
 
 const app = express();
-app.use(express.json({ limit: '50kb' }));
+app.set('trust proxy', 1); // Render и Vercel стоят за прокси: так работают https-куки и адрес посетителя
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Превращает строку из базы в объект для фронтенда
 function toProduct(row) {
   if (!row) return null;
-  const { search_text, photo, ...rest } = row;
+  const { search_text, photo, tags, deleted_at, updated_at, ...rest } = row;
+  const image = photos.publicImage(row.slug);
   return {
     ...rest,
-    image: photos.publicImage(row.slug),
+    image: updated_at && image.startsWith('/img/') ? `${image}?v=${Date.parse(updated_at)}` : image,
     photo_page: photos.pageUrl(photo),
     specs: JSON.parse(row.specs),
     in_box: JSON.parse(row.in_box),
@@ -38,6 +41,10 @@ function toProduct(row) {
     gaming: !!row.gaming,
   };
 }
+
+// Админка (свой лимит на размер запроса: в нём бывают фото)
+app.use('/api/admin', adminRouter({ toProduct }));
+app.use(express.json({ limit: '50kb' }));
 
 const SORTS = {
   popular: 'popularity DESC',
@@ -63,7 +70,7 @@ app.get('/photo/:slug', async (req, res) => {
 
 // ── Авторы фотографий (для страницы «О магазине») ─────────
 app.get('/api/photo-credits', (req, res) => {
-  const rows = db.prepare('SELECT slug, name, photo, photo_author FROM products ORDER BY category, popularity DESC').all();
+  const rows = db.prepare('SELECT slug, name, photo, photo_author FROM live_products WHERE photo != \'\' ORDER BY category, popularity DESC').all();
   res.json(rows.map((r) => ({ name: r.name, author: r.photo_author, page: photos.pageUrl(r.photo) })));
 });
 
@@ -74,7 +81,7 @@ app.get('/api/config', (req, res) => res.json(CONFIG));
 app.get('/api/categories', (req, res) => {
   const rows = db.prepare(`
     SELECT c.slug, c.name, COUNT(p.id) AS count, MIN(p.price) AS min_price
-    FROM categories c LEFT JOIN products p ON p.category = c.slug
+    FROM categories c LEFT JOIN live_products p ON p.category = c.slug
     GROUP BY c.slug ORDER BY c.sort`).all();
   res.json(rows);
 });
@@ -83,8 +90,8 @@ app.get('/api/categories', (req, res) => {
 app.get('/api/brands', (req, res) => {
   const { category } = req.query;
   const rows = category
-    ? db.prepare('SELECT brand, COUNT(*) AS count FROM products WHERE category = ? GROUP BY brand ORDER BY brand').all(category)
-    : db.prepare('SELECT brand, COUNT(*) AS count FROM products GROUP BY brand ORDER BY brand').all();
+    ? db.prepare('SELECT brand, COUNT(*) AS count FROM live_products WHERE category = ? GROUP BY brand ORDER BY brand').all(category)
+    : db.prepare('SELECT brand, COUNT(*) AS count FROM live_products GROUP BY brand ORDER BY brand').all();
   res.json(rows);
 });
 
@@ -94,8 +101,8 @@ app.get('/api/brands', (req, res) => {
 app.get('/api/features', (req, res) => {
   const { category } = req.query;
   const rows = category
-    ? db.prepare('SELECT highlights, gaming FROM products WHERE category = ?').all(String(category))
-    : db.prepare('SELECT highlights, gaming FROM products').all();
+    ? db.prepare('SELECT highlights, gaming FROM live_products WHERE category = ?').all(String(category))
+    : db.prepare('SELECT highlights, gaming FROM live_products').all();
   const counts = new Map();
   let gaming = 0;
   for (const r of rows) {
@@ -144,8 +151,8 @@ app.get('/api/products', (req, res) => {
   const orderSql = SORTS[sort] || SORTS.popular;
   const lim = Math.min(Math.max(parseInt(limit, 10) || 100, 1), 100);
 
-  const total = db.prepare(`SELECT COUNT(*) AS n FROM products ${whereSql}`).get(...params).n;
-  const items = db.prepare(`SELECT * FROM products ${whereSql} ORDER BY ${orderSql} LIMIT ${lim}`)
+  const total = db.prepare(`SELECT COUNT(*) AS n FROM live_products ${whereSql}`).get(...params).n;
+  const items = db.prepare(`SELECT * FROM live_products ${whereSql} ORDER BY ${orderSql} LIMIT ${lim}`)
     .all(...params).map(toProduct);
   res.json({ items, total });
 });
@@ -154,11 +161,11 @@ app.get('/api/products', (req, res) => {
 app.get('/api/products/:idOrSlug', (req, res) => {
   const key = req.params.idOrSlug;
   const row = /^\d+$/.test(key)
-    ? db.prepare('SELECT * FROM products WHERE id = ?').get(Number(key))
-    : db.prepare('SELECT * FROM products WHERE slug = ?').get(key);
+    ? db.prepare('SELECT * FROM live_products WHERE id = ?').get(Number(key))
+    : db.prepare('SELECT * FROM live_products WHERE slug = ?').get(key);
   if (!row) return res.status(404).json({ error: 'Товар не найден' });
 
-  const related = db.prepare('SELECT * FROM products WHERE category = ? AND id != ? ORDER BY popularity DESC LIMIT 4')
+  const related = db.prepare('SELECT * FROM live_products WHERE category = ? AND id != ? ORDER BY popularity DESC LIMIT 4')
     .all(row.category, row.id).map(toProduct);
   const category = db.prepare('SELECT slug, name FROM categories WHERE slug = ?').get(row.category);
   res.json({ product: toProduct(row), category, related });
@@ -180,7 +187,7 @@ app.post('/api/orders', async (req, res) => {
   if (Object.keys(errors).length) return res.status(400).json({ error: 'Проверьте форму', errors });
 
   // Цены и наличие всегда берём из базы, а не из браузера
-  const getProduct = db.prepare('SELECT id, name, price, stock FROM products WHERE id = ?');
+  const getProduct = db.prepare('SELECT id, name, price, stock FROM live_products WHERE id = ?');
   const lines = [];
   for (const it of items) {
     const qty = parseInt(it.qty, 10);
@@ -202,11 +209,12 @@ app.post('/api/orders', async (req, res) => {
   try {
     const result = db.prepare(`
       INSERT INTO orders (created_at, callback_by, ready_by, name, phone, delivery, address, payment, comment,
-        items, subtotal, delivery_fee, total)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+        items, subtotal, delivery_fee, total, customer_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
       now.toISOString(), callbackBy.toISOString(), readyBy.toISOString(),
       cleanName, formatPhone(digits), delivery, delivery === 'courier' ? String(address).trim() : null,
-      payment, String(comment || '').trim().slice(0, 500) || null, JSON.stringify(lines), subtotal, deliveryFee, total);
+      payment, String(comment || '').trim().slice(0, 500) || null, JSON.stringify(lines), subtotal, deliveryFee, total,
+      upsertCustomer(cleanName, formatPhone(digits), now.toISOString()));
     const id = Number(result.lastInsertRowid);
     const number = `V-${1000 + id}`;
     db.prepare('UPDATE orders SET number = ? WHERE id = ?').run(number, id);
@@ -231,7 +239,8 @@ app.post('/api/orders', async (req, res) => {
     order.receipt = await makePdf(order);
     db.prepare('UPDATE orders SET receipt = ? WHERE id = ?').run(order.receipt, order.id);
     appendJournal(order);
-    writeJournalHtml(db.prepare('SELECT * FROM orders ORDER BY id DESC').all());
+    writeJournalHtml(db.prepare('SELECT * FROM orders WHERE deleted_at IS NULL ORDER BY id DESC').all());
+    writeExcelFile(db);
     notifyNewOrder(order);
   } catch (err) {
     console.error('Заказ сохранён, но чек не создан:', err);
@@ -256,7 +265,10 @@ module.exports = app;
 if (!process.env.VERCEL) app.listen(PORT, () => {
   console.log(`⚡ Вольт запущен: http://localhost:${PORT}`);
   console.log(`  Чеки и журнал заказов: ${ORDERS_DIR}`);
-  writeJournalHtml(db.prepare('SELECT * FROM orders ORDER BY id DESC').all());
+  writeJournalHtml(db.prepare('SELECT * FROM orders WHERE deleted_at IS NULL ORDER BY id DESC').all());
+  writeExcelFile(db);
+  exportCatalog();
+  console.log(`  Панель управления: http://localhost:${PORT}/admin.html`);
   if (process.env.TELEGRAM_BOT_TOKEN) console.log('  Уведомления в Telegram: включены');
-  photos.prefetchAll(db.prepare('SELECT slug, name, photo FROM products').all());
+  photos.prefetchAll(db.prepare("SELECT slug, name, photo FROM products WHERE photo != ''").all());
 });

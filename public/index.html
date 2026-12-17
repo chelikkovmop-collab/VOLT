@@ -6,17 +6,16 @@
   <title>Вольт — магазин техники в Бишкеке</title>
   <meta name="description" content="Смартфоны, ноутбуки, наушники и часы с доставкой по Бишкеку завтра и рассрочкой 0%.">
   <meta name="view-transition" content="same-origin">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e5b43'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='%23f4c63d' text-anchor='middle'%3E%D0%B2%3C/text%3E%3C/svg%3E">
-  <link rel="preload" href="/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/nunito-cyrillic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315181c'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='%23e4ff3f' text-anchor='middle'%3E%D0%B2%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="/fonts/fira-sans-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/tektur-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css">
   <script>
     // тема ставится до отрисовки, чтобы не было «вспышки»
     try {
       var t = JSON.parse(localStorage.getItem('volt:theme'));
-      if (t === 'light') t = 'sage';
-      if (t === 'dark') t = 'night';
-      document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'sage');
+      t = { light: 'volt', sage: 'volt', sea: 'volt', sand: 'om', dark: 'amper', night: 'amper', graphite: 'amper' }[t] || t;
+      document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'amper' : 'volt');
     } catch (e) {}
     // анимации включены по умолчанию; переключатель «Анимации» вверху сайта их выключает
     var m = 'on';

@@ -6,3 +6,6 @@ shop.db-*
 .env.*.local
 orders/
 .vercel
+# Excel с заказами (личные данные покупателей) не загружаем на GitHub
+Заказы.xlsx
+~$*.xlsx

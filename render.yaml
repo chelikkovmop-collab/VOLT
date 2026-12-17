@@ -13,6 +13,9 @@ services:
         value: "24"
       - key: VOLT_DESKTOP_NOTIFY
         value: "0"
+      # Пароль от админки /admin.html (впишите в панели Render → Environment)
+      - key: ADMIN_PASSWORD
+        sync: false
       # Чтобы заказы с сайта приходили в Telegram, впишите значения в панели Render
       - key: TELEGRAM_BOT_TOKEN
         sync: false

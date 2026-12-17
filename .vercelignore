@@ -10,3 +10,4 @@ deploy-vercel.bat
 .env.local
 .env.*.local
 github-url.txt
+Заказы.xlsx
