@@ -210,6 +210,7 @@ volt/
 **Где хранятся товары**
 - После каждого изменения админка сохраняет весь каталог в `data/catalog.json`, а фото в `public/img/products`. При пустой базе сервер берёт товары оттуда (а если файла нет, из `data/products.js`).
 - Чтобы товары из админки появились на Render: правьте товары на своём компьютере и запускайте `push-github.bat`.
+- Пароль по умолчанию работает и на Render. Поменять: Render → volt-shop → Environment → `ADMIN_PASSWORD`.
 - На бесплатном Render база временная: товары, добавленные прямо в онлайн-админке, и заказы пропадут при перезапуске сервера.
 
 **API админки** (нужен вход): `/api/admin/products` (GET, POST), `/api/admin/products/:id` (PUT, DELETE), `/products/:id/hide`, `/products/:id/restore`, `/api/admin/orders`, `/orders/:id` (PATCH статус, DELETE), `/orders/:id/delete`, `/orders/:id/restore`, `/api/admin/customers`, `/api/admin/orders.xlsx`.
