@@ -98,7 +98,8 @@ addColumn('products', 'updated_at', 'TEXT');
 addColumn('products', 'deleted_at', 'TEXT');      // soft delete: товар скрыт с сайта, но не удалён
 addColumn('orders', 'customer_id', 'INTEGER REFERENCES customers(id)');
 addColumn('orders', 'updated_at', 'TEXT');
-addColumn('orders', 'deleted_at', 'TEXT');        // soft delete: заказ в корзине
+addColumn('orders', 'deleted_at', 'TEXT');
+addColumn('orders', 'delivery_slot', 'TEXT');    // интервал доставки курьером, например 14:00–18:00        // soft delete: заказ в корзине
 
 // Журнал Hard delete: остаются только номер заказа и время удаления
 db.exec(`
@@ -232,4 +233,28 @@ function seed(force = false) {
   return true;
 }
 
-module.exports = { db, seed, syncHighlights, upsertCustomer, customerCode, searchTextOfRow, exportCatalog };
+// Правки, сделанные прямо в data/catalog.json, доводим до уже заполненной базы:
+//  • товар помечен удалённым (deleted_at) — прячем его (восстановить можно в панели);
+//  • у товара сменилось фото Wikimedia — обновляем фото и автора (старый файл фото сервер скачает заново).
+// Обычно файл и база совпадают: админка сама сохраняет каталог в файл после каждой правки.
+function syncFromCatalog() {
+  const out = { hidden: 0, photos: [] };
+  if (process.env.VERCEL) return out;
+  try {
+    const data = JSON.parse(fs.readFileSync(CATALOG_FILE, 'utf8'));
+    const hide = db.prepare('UPDATE products SET deleted_at = ? WHERE slug = ? AND deleted_at IS NULL');
+    const get = db.prepare('SELECT photo FROM products WHERE slug = ?');
+    const setPhoto = db.prepare('UPDATE products SET photo = ?, photo_author = ?, photo_focus = ? WHERE slug = ?');
+    for (const p of data.products || []) {
+      if (p.deleted_at) out.hidden += Number(hide.run(p.deleted_at, p.slug).changes);
+      const row = get.get(p.slug);
+      if (row && p.photo && row.photo && p.photo !== row.photo) {
+        setPhoto.run(p.photo, p.photo_author ?? null, p.photo_focus ?? null, p.slug);
+        out.photos.push(p.slug);
+      }
+    }
+  } catch { /* файла нет */ }
+  return out;
+}
+
+module.exports = { db, seed, syncFromCatalog, syncHighlights, upsertCustomer, customerCode, searchTextOfRow, exportCatalog };

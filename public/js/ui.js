@@ -47,6 +47,15 @@ export function deliveryText(cutoffHour = 18) {
   return `${days === 1 ? 'завтра' : 'послезавтра'}, ${date}`;
 }
 
+/** Когда можно забрать самовывозом. Считаем так же, как сервер (lib/deadlines.js):
+ *  заказ до 18:00 соберём сегодня к 20:00, позже — завтра. */
+export function pickupText(cutoffHour = 18) {
+  const h = bishkekNow().h;
+  if (h < cutoffHour) return { day: 'сегодня', text: 'сегодня до 20:00' };
+  const d = new Date(Date.now() + 86400000).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'Asia/Bishkek' });
+  return { day: 'завтра', text: `завтра, ${d}, с 10:00` };
+}
+
 /** Текущее время в Бишкеке */
 export function bishkekNow() {
   const parts = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Bishkek', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
@@ -79,7 +88,9 @@ export function tags(p) {
   const out = [];
   if (p.gaming) out.push(`<span class="flag flag-game">${icons.gamepad}Игровой</span>`);
   if (p.old_price) out.push(`<span class="price-tag">−${Math.round((1 - p.price / p.old_price) * 100)}%</span>`);
-  if (p.badge === 'Хит' || p.badge === 'Новинка') out.push(`<span class="flag">${p.badge === 'Хит' ? 'Часто берут' : 'Новинка'}</span>`);
+  // «Хит продаж» — только у самых популярных, иначе ярлык стоит почти на всём и ничего не значит
+  if (p.badge === 'Хит' && (p.popularity ?? 0) >= 95) out.push('<span class="flag">Хит продаж</span>');
+  else if (p.badge === 'Новинка') out.push('<span class="flag">Новинка</span>');
   return out.length ? `<div class="tagline">${out.join('')}</div>` : '';
 }
 

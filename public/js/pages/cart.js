@@ -4,7 +4,7 @@
 import { api } from '../api.js';
 import { icons } from '../icons.js';
 import { cart, draft, onStoreChange, MAX_QTY } from '../store.js';
-import { initPage, $, $$, esc, fmt, plural, monthly, photo, productCard, syncButtons, toast, deliveryText, mascotSVG, confetti } from '../ui.js';
+import { initPage, $, $$, esc, fmt, plural, monthly, photo, productCard, syncButtons, toast, deliveryText, pickupText, mascotSVG, confetti } from '../ui.js';
 import { mascotSay } from '../mascot.js';
 import { swipeToDelete } from '../drag.js';
 
@@ -13,6 +13,8 @@ initPage('cart');
 const root = $('#cart-root');
 let products = new Map();
 let config;
+const SLOTS = ['10:00–14:00', '14:00–18:00', '18:00–20:00'];
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 let formState = { delivery: 'pickup', payment: 'cash', ...draft.get() };
 let submitting = false;
 
@@ -119,7 +121,7 @@ function formHtml() {
       <div class="field" data-field="delivery">
         <span class="label">Как получить</span>
         <div class="options two">
-          <label class="option"><input type="radio" name="delivery" value="pickup" ${f.delivery === 'pickup' ? 'checked' : ''}><span class="option-box"><span><b>Самовывоз</b><small>Сегодня, пр. Чуй, 120. Бесплатно</small></span></span></label>
+          <label class="option"><input type="radio" name="delivery" value="pickup" ${f.delivery === 'pickup' ? 'checked' : ''}><span class="option-box"><span><b>Самовывоз</b><small>${cap(pickupText(config.orderCutoffHour).text)}, пр. Чуй, 120. Бесплатно</small></span></span></label>
           <label class="option"><input type="radio" name="delivery" value="courier" ${f.delivery === 'courier' ? 'checked' : ''}><span class="option-box"><span><b>Курьером</b><small>${deliveryText(config.orderCutoffHour)}</small></span></span></label>
         </div>
       </div>
@@ -127,14 +129,19 @@ function formHtml() {
         <label for="f-address">Адрес в Бишкеке</label>
         <input class="input" id="f-address" name="address" autocomplete="street-address" placeholder="Улица, дом, квартира" value="${esc(f.address || '')}">
         <div class="error"></div>
+        <span class="label slot-label">Когда удобно принять курьера</span>
+        <div class="options three slots">
+          ${SLOTS.map((x) => `<label class="option"><input type="radio" name="slot" value="${x}" ${(f.slot || SLOTS[0]) === x ? 'checked' : ''}><span class="option-box"><span><b>${x.replace('–', ' – ')}</b></span></span></label>`).join('')}
+        </div>
       </div>
       <div class="field" data-field="payment">
-        <span class="label">Оплата при получении</span>
+        <span class="label">Оплата</span>
         <div class="options three">
-          <label class="option"><input type="radio" name="payment" value="cash" ${f.payment === 'cash' ? 'checked' : ''}><span class="option-box"><span><b>Наличными</b></span></span></label>
-          <label class="option"><input type="radio" name="payment" value="card" ${f.payment === 'card' ? 'checked' : ''}><span class="option-box"><span><b>Картой</b></span></span></label>
-          <label class="option"><input type="radio" name="payment" value="installment" ${f.payment === 'installment' ? 'checked' : ''}><span class="option-box"><span><b>Рассрочка 0%</b></span></span></label>
+          <label class="option"><input type="radio" name="payment" value="cash" ${f.payment === 'cash' ? 'checked' : ''}><span class="option-box"><span><b>Наличными</b><small>при получении</small></span></span></label>
+          <label class="option"><input type="radio" name="payment" value="card" ${f.payment === 'card' ? 'checked' : ''}><span class="option-box"><span><b>Картой</b><small>при получении</small></span></span></label>
+          <label class="option"><input type="radio" name="payment" value="installment" ${f.payment === 'installment' ? 'checked' : ''}><span class="option-box"><span><b>Рассрочка 0%</b><small>через банк</small></span></span></label>
         </div>
+        <p class="hint pay-hint" ${f.payment === 'installment' ? '' : 'hidden'}>Рассрочку оформляет банк-партнёр по паспорту, без первого взноса. Менеджер перезвонит, пришлёт ссылку на заявку, и мы привезём или выдадим товар после одобрения банка (обычно 15 минут).</p>
       </div>
       <div class="field">
         <label for="f-comment">Комментарий <span style="font-weight:500;color:var(--muted)">(необязательно)</span></label>
@@ -282,6 +289,7 @@ function bindForm() {
       $('#summary').innerHTML = summaryHtml();
       tweenTotal();
     }
+    if (e.target.name === 'payment') $('.pay-hint').hidden = formState.payment !== 'installment';
   });
 
   form.addEventListener('submit', async (e) => {
@@ -299,7 +307,7 @@ function bindForm() {
     btn.firstChild.textContent = 'Оформляем';
     submitting = true;
     try {
-      const order = await api.createOrder({ ...formState, items: cart.items() });
+      const order = await api.createOrder({ ...formState, slot: formState.delivery === 'courier' ? (formState.slot || SLOTS[0]) : undefined, items: cart.items() });
       cart.clear();
       renderSuccess(order);
     } catch (err) {
@@ -324,7 +332,7 @@ function renderSuccess(order) {
       <div class="receipt-num">${esc(order.number)}</div>
       <div class="terms">
         <div><span>Позвоним до</span><span><b>${when(order.callbackBy)}</b>, чтобы подтвердить заказ</span></div>
-        <div><span>${formState.delivery === 'courier' ? 'Привезём до' : 'Заберите до'}</span><span><b>${when(order.readyBy)}</b>${formState.delivery === 'courier' ? '' : ', пр. Чуй, 120'}</span></div>
+        <div><span>${formState.delivery === 'courier' ? 'Привезём' : 'Заберите до'}</span><span><b>${formState.delivery === 'courier' ? `${new Date(order.readyBy).toLocaleDateString('ru-RU', { timeZone: 'Asia/Bishkek', day: 'numeric', month: 'long' })}, ${esc(order.slot || formState.slot || SLOTS[0])}` : when(order.readyBy)}</b>${formState.delivery === 'courier' ? '' : ', пр. Чуй, 120'}</span></div>
         <div><span>К оплате</span><span><b>${fmt(order.total)}</b> при получении</span></div>
       </div>
       <p>Номер заказа пригодится, если захотите что-то уточнить по телефону.</p>

@@ -65,7 +65,14 @@ async function loadRecent() {
 async function loadShowcase() {
   const box = $('#showcase');
   try {
-    const { items } = await api.products({ sort: 'new', limit: 100 });
+    // на витрине — то, чего нет в «Популярном», чтобы ленты не повторяли друг друга
+    const [{ items: all }, { items: top }] = await Promise.all([
+      api.products({ sort: 'new', limit: 100 }),
+      api.products({ sort: 'popular', limit: 8 }),
+    ]);
+    const topIds = new Set(top.map((p) => p.id));
+    const rest = all.filter((p) => !topIds.has(p.id));
+    const items = rest.length >= 4 ? rest : all;
     const tile = (p) => `
       <a class="sc-item" href="product.html?id=${encodeURIComponent(p.slug)}" tabindex="-1">
         ${photo(p)}
@@ -86,3 +93,13 @@ loadRecent();
 
 // ленты товаров: стрелки, перетаскивание мышью, свайп пальцем
 ['hits', 'deals', 'recent'].forEach((id) => rail($(`#${id}`), { prev: $(`[data-prev="${id}"]`), next: $(`[data-next="${id}"]`) }));
+
+// поиск в шапке прячем, пока на экране большой поиск под заголовком (два поиска подряд путают)
+{
+  const hero = $('.hero-search');
+  const head = $('.header-search');
+  if (hero && head && 'IntersectionObserver' in window) {
+    head.classList.add('is-tucked');
+    new IntersectionObserver(([e]) => head.classList.toggle('is-tucked', e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' }).observe(hero);
+  }
+}

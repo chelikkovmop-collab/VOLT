@@ -825,19 +825,25 @@ html[data-motion="off"]::view-transition-group(*), html[data-motion="off"]::view
 
 /* ---------- Вольтик (маскот) ---------- */
 .volt { display: block; overflow: visible; }
-.volt .v-body { fill: var(--surface); stroke: var(--green); stroke-width: 3; }
-.volt .v-cap { fill: var(--green); }
-.volt .v-charge { fill: color-mix(in srgb, var(--green) 30%, var(--surface)); transform-box: fill-box; transform-origin: bottom; transform: scaleY(var(--charge, .3)); transition: transform .8s var(--ease-out), fill .4s; }
-.volt.m-party .v-charge { fill: color-mix(in srgb, var(--tag) 75%, var(--surface)); }
-.volt .v-face { fill: var(--ink); stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.volt .v-body { fill: var(--tag); stroke: var(--tag-ink); stroke-width: 3; }
+.volt .v-cap, .volt .v-feet { fill: var(--tag-ink); }
+.volt .v-bolt { fill: var(--tag-ink); opacity: .88; transform-box: fill-box; transform-origin: center; transition: transform .3s var(--ease-out); }
+.volt.m-happy .v-bolt, .volt.m-party .v-bolt { transform: scale(1.15) rotate(-6deg); }
+.volt .v-whites { fill: #fff; stroke: var(--tag-ink); stroke-width: 1.6; transform-box: fill-box; transform-origin: center; transition: transform .12s; }
+.volt .v-glint { fill: #fff; }
+.volt.blink .v-whites { transform: scaleY(.1); }
+.volt.m-happy .v-whites, .volt.m-party .v-whites, .volt.m-sleepy .v-whites { display: none; }
+.volt .v-charge { fill: color-mix(in srgb, var(--green) 20%, var(--tag)); transform-box: fill-box; transform-origin: bottom; transform: scaleY(var(--charge, .3)); transition: transform .8s var(--ease-out), fill .4s; }
+.volt.m-party .v-charge { fill: color-mix(in srgb, var(--green) 55%, var(--tag)); }
+.volt .v-face { fill: var(--tag-ink); stroke: var(--tag-ink); stroke-width: 2.4; stroke-linecap: round; }
 .volt .v-eyes-open { stroke: none; transform-box: fill-box; transform-origin: center; transition: transform .12s; }
 .volt.blink .v-eyes-open { transform: scaleY(.1); }
 .volt .v-eyes-joy, .volt .v-eyes-sleep { fill: none; }
-.volt .v-cheek { fill: #e8a3a3; stroke: none; opacity: .55; }
+.volt .v-cheek { fill: #ff8a7a; stroke: none; opacity: .5; }
 .volt .v-mouth { fill: none; }
-.volt .v-mouth-happy { fill: var(--ink); }
-.volt .v-mouth-o { fill: var(--ink); stroke: none; }
-.volt .v-arm path { fill: none; stroke: var(--green); stroke-width: 3; stroke-linecap: round; }
+.volt .v-mouth-happy { fill: var(--tag-ink); }
+.volt .v-mouth-o { fill: var(--tag-ink); stroke: none; }
+.volt .v-arm path { fill: none; stroke: var(--tag-ink); stroke-width: 3.2; stroke-linecap: round; }
 .volt .v-arm { transform-box: fill-box; transition: transform .3s var(--ease-out); }
 .volt .v-arm-l { transform-origin: right center; }
 .volt .v-arm-r { transform-origin: left center; }
@@ -863,8 +869,12 @@ html[data-motion="off"]::view-transition-group(*), html[data-motion="off"]::view
 .volt.jump { animation: v-jump .6s var(--ease-out); }
 @keyframes v-jump { 30% { transform: translateY(-14px) rotate(-4deg); } 60% { transform: translateY(0) scaleY(.94); } 80% { transform: translateY(-3px); } }
 
-.volt-dock { position: fixed; right: 18px; bottom: 18px; z-index: 65; display: flex; align-items: flex-end; gap: 10px; pointer-events: none; }
-.volt-btn { pointer-events: auto; position: relative; width: 62px; height: 80px; transition: transform .25s var(--ease-out); animation: breathe 4s ease-in-out infinite; }
+.volt-dock { position: fixed; right: 18px; bottom: 18px; z-index: 65; display: flex; align-items: flex-end; gap: 10px; pointer-events: none; translate: 0 calc(-1 * var(--dodge, 0px)); transition: translate .35s var(--ease-out); }
+.volt-dock.is-tucked { translate: 46px 0; }
+.volt-dock.on-left.is-tucked { translate: -46px 0; }
+.volt-dock.is-tucked .volt-btn { opacity: .7; }
+.volt-dock.is-tucked:hover { translate: 0 0; }
+.volt-btn { pointer-events: auto; position: relative; width: 54px; height: 70px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.18)); transition: transform .25s var(--ease-out); animation: breathe 4s ease-in-out infinite; }
 .volt-btn:hover { transform: translateY(-3px) rotate(-3deg); }
 @keyframes breathe { 50% { transform: translateY(-2px); } }
 .volt-meter { position: absolute; left: 50%; bottom: -4px; translate: -50% 0; font-size: 10.5px; font-weight: 700; color: var(--green); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; line-height: 16px; }
@@ -905,7 +915,7 @@ html[data-motion="off"]::view-transition-group(*), html[data-motion="off"]::view
 
 @media (max-width: 720px) {
   .volt-dock { right: 10px; bottom: 76px; }
-  .volt-btn { width: 46px; height: 60px; }
+  .volt-btn { width: 42px; height: 55px; }
   .volt-bubble { max-width: calc(100vw - 90px); margin-bottom: 26px; }
   .compare-bar ~ .volt-dock, body:has(.compare-bar:not([hidden])) .volt-dock { bottom: 140px; }
 }
@@ -1307,3 +1317,41 @@ html[data-motion="off"] .vchat, html[data-motion="off"] .vmsg, html[data-motion=
 .maplibregl-popup-content a { color: #1f4fe0; font-weight: 600; }
 @media (max-width: 640px) { .map-box { height: 340px; border-radius: 14px; } }
 .map-box [hidden] { display: none !important; }
+
+/* корзина: интервал доставки и подсказка про рассрочку */
+.slot-label { display: block; margin: 14px 0 8px; }
+.slots .option-box b { white-space: nowrap; font-size: 14px; }
+.pay-hint { margin-top: 10px; line-height: 1.45; }
+
+/* товар: подписанные ссылки на соседние товары вместо точек на фото */
+.sib-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; }
+.sib-nav a { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 10px; border-radius: 12px; color: var(--ink-2); transition: background-color .2s, color .2s; }
+.sib-nav a:hover { background: var(--sunken); color: var(--ink); }
+.sib-nav a[rel="next"] { justify-content: flex-end; text-align: right; }
+.sib-nav a > span:not([aria-hidden]) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sib-nav small { display: block; color: var(--muted); font-size: 11.5px; }
+.sib-count { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.3; }
+@media (max-width: 520px) { .sib-nav { grid-template-columns: 1fr 1fr; } .sib-count { display: none; } }
+
+/* главная: поиск в шапке появляется, когда большой поиск ушёл с экрана */
+.header-search { transition: opacity .25s, transform .25s var(--ease-out), visibility 0s; }
+.header-search.is-tucked { opacity: 0; transform: translateY(-6px); visibility: hidden; transition: opacity .2s, transform .2s, visibility 0s .2s; }
+
+/* товар на телефоне: закреплённая кнопка покупки над нижним меню */
+.buybar { display: none; }
+@media (max-width: 720px) {
+  .buybar {
+    display: flex; align-items: center; gap: 12px; position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 59;
+    padding: 10px 14px; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(10px);
+    border-top: 1px solid var(--line); transform: translateY(110%); opacity: 0; pointer-events: none;
+    transition: transform .3s var(--ease-out), opacity .2s;
+  }
+  .buybar.is-on { transform: none; opacity: 1; pointer-events: auto; }
+  .buybar-price { display: flex; flex-direction: column; line-height: 1.15; }
+  .buybar-price b { font-size: 18px; }
+  .buybar-price s { font-size: 12px; color: var(--muted); }
+  .buybar .btn { margin-left: auto; height: 46px; padding: 0 22px; }
+  body.has-buybar .compare-bar { bottom: 146px; }
+  body.has-buybar .toasts { bottom: 146px; }
+}
+@media (max-width: 720px) { body.has-buybar .volt-dock { bottom: 140px; } }

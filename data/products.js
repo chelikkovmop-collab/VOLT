@@ -58,7 +58,7 @@ const products = [
   {
     slug: 'redmi-note-14-pro-5g', name: 'Xiaomi Redmi Note 14 Pro 5G 8/256 ГБ', brand: 'Xiaomi', category: 'smartphones',
     price: 27900, old_price: null, rating: 4.7, reviews: 389, stock: 25, badge: 'Хит', popularity: 95, created_at: '2025-01-20',
-    photo: 'Redmi_Note_14_Pro_(1).jpg', photo_author: null, photo_focus: '25% 50%',
+    photo: 'Redmi_Note_14_Pro_(November_1,_2024).jpg', photo_author: 'メイド理世', photo_focus: '50% 35%',
     highlights: ['IP68', 'Камера 200 Мп', '120 Гц'],
     short: '6,67″ AMOLED 120 Гц, камера 200 Мп, 5110 мА·ч',
     tags: 'сяоми редми телефон смартфон бюджетный недорогой android андроид',
@@ -184,7 +184,7 @@ const products = [
   {
     slug: 'galaxy-watch7', name: 'Samsung Galaxy Watch7 44 мм', brand: 'Samsung', category: 'watches',
     price: 26900, old_price: 29900, rating: 4.6, reviews: 92, stock: 10, badge: 'Скидка', popularity: 79, created_at: '2024-07-20',
-    photo: 'Galaxy_Watch_7.jpg', photo_author: null, photo_focus: '35% 40%',
+    photo: 'Galaxy_Watch7.jpg', photo_author: 'Pierre-Félix Vautrin', photo_focus: null,
     highlights: ['ЭКГ', 'IP68', 'GPS'],
     short: 'Wear OS, точный GPS, анализ сна и нагрузки',
     tags: 'самсунг часы смарт умные galaxy watch фитнес android андроид',

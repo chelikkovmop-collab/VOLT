@@ -2,7 +2,7 @@
 // Отдаёт страницы из папки public и данные о товарах через API.
 const path = require('node:path');
 const express = require('express');
-const { db, seed, syncHighlights, upsertCustomer, exportCatalog } = require('./db');
+const { db, seed, syncFromCatalog, syncHighlights, upsertCustomer, exportCatalog } = require('./db');
 const photos = require('./lib/photos');
 const { computeDeadlines } = require('./lib/deadlines');
 const { makePdf, appendJournal, writeJournalHtml, ORDERS_DIR } = require('./lib/receipt');
@@ -12,6 +12,12 @@ const adminRouter = require('./lib/admin');
 const { handleAssistant, assistantEnabled } = require('./lib/assistant');
 
 if (seed()) console.log('✓ База была пустой — заполнили товарами');
+{
+  const sync = syncFromCatalog();
+  if (sync.hidden) console.log(`✓ Спрятали удалённые в каталоге товары: ${sync.hidden}`);
+  for (const slug of sync.photos) photos.removeImages(slug); // новое фото скачается ниже
+  if (sync.photos.length) console.log(`✓ Обновили фото: ${sync.photos.join(', ')}`);
+}
 syncHighlights();
 
 const PORT = process.env.PORT || 3000;
@@ -179,7 +185,8 @@ app.get('/api/products/:idOrSlug', (req, res) => {
 
 // ── Оформление заказа ─────────────────────────────────────
 app.post('/api/orders', async (req, res) => {
-  const { name, phone, delivery, address, payment, comment, items } = req.body || {};
+  const { name, phone, delivery, address, payment, comment, items, slot } = req.body || {};
+  const SLOTS = ['10:00–14:00', '14:00–18:00', '18:00–20:00'];
   const errors = {};
   const cleanName = String(name || '').trim();
   const digits = String(phone || '').replace(/\D/g, '');
@@ -188,6 +195,7 @@ app.post('/api/orders', async (req, res) => {
   if (digits.length < 9 || digits.length > 12) errors.phone = 'Проверьте номер телефона';
   if (!['pickup', 'courier'].includes(delivery)) errors.delivery = 'Выберите способ получения';
   if (delivery === 'courier' && String(address || '').trim().length < 5) errors.address = 'Укажите адрес доставки';
+  if (delivery === 'courier' && slot && !SLOTS.includes(slot)) errors.slot = 'Выберите время доставки';
   if (!['cash', 'card', 'installment'].includes(payment)) errors.payment = 'Выберите способ оплаты';
   if (!Array.isArray(items) || !items.length || items.length > 30) errors.items = 'Корзина пуста';
   if (Object.keys(errors).length) return res.status(400).json({ error: 'Проверьте форму', errors });
@@ -215,12 +223,13 @@ app.post('/api/orders', async (req, res) => {
   try {
     const result = db.prepare(`
       INSERT INTO orders (created_at, callback_by, ready_by, name, phone, delivery, address, payment, comment,
-        items, subtotal, delivery_fee, total, customer_id)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+        items, subtotal, delivery_fee, total, customer_id, delivery_slot)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
       now.toISOString(), callbackBy.toISOString(), readyBy.toISOString(),
       cleanName, formatPhone(digits), delivery, delivery === 'courier' ? String(address).trim() : null,
       payment, String(comment || '').trim().slice(0, 500) || null, JSON.stringify(lines), subtotal, deliveryFee, total,
-      upsertCustomer(cleanName, formatPhone(digits), now.toISOString()));
+      upsertCustomer(cleanName, formatPhone(digits), now.toISOString()),
+      delivery === 'courier' ? (slot || SLOTS[0]) : null);
     const id = Number(result.lastInsertRowid);
     const number = `V-${1000 + id}`;
     db.prepare('UPDATE orders SET number = ? WHERE id = ?').run(number, id);
@@ -237,7 +246,7 @@ app.post('/api/orders', async (req, res) => {
 
   res.status(201).json({
     id: order.id, number: order.number, subtotal, deliveryFee, total,
-    callbackBy: order.callback_by, readyBy: order.ready_by,
+    callbackBy: order.callback_by, readyBy: order.ready_by, slot: order.delivery_slot || null,
   });
 
   // После ответа покупателю: PDF-чек, журнал и уведомление

@@ -2,10 +2,11 @@
 import { api } from '../api.js';
 import { icons } from '../icons.js';
 import { cart, recent, MAX_QTY } from '../store.js';
-import { rail, swipeGallery } from '../drag.js';
+import { rail } from '../drag.js';
 import {
   initPage, $, $$, esc, fmt, monthly, plural, tags, ratingLong as rating, stockInfo, photo,
   productCard, highlights, syncButtons, deliveryText, toast, moveIndicator, magnifier, splitWords,
+  pickupText,
 } from '../ui.js';
 
 initPage('product');
@@ -65,11 +66,9 @@ async function main() {
       <div class="gallery">
         ${tags(p)}
         ${photo(p, '', { eager: true })}
-        <button class="g-arrow g-prev" data-go="-1" aria-label="Предыдущий товар">${icons.back}</button>
-        <button class="g-arrow g-next" data-go="1" aria-label="Следующий товар">${icons.arrow}</button>
-        <div class="g-dots" id="g-dots"></div>
         ${p.photo_page ? `<p class="credit">Фото: <a href="${p.photo_page}" target="_blank" rel="noopener">${p.photo_author ? esc(p.photo_author) : 'Wikimedia Commons'}</a></p>`
           : p.photo_author ? `<p class="credit">Фото: ${esc(p.photo_author)}</p>` : ''}
+        <nav class="sib-nav" id="sib-nav" aria-label="Другие товары в категории" hidden></nav>
       </div>
 
       <div>
@@ -128,8 +127,8 @@ async function main() {
 
           <div class="terms">
             <div><span>Курьером</span><span><b>${deliveryText(config.orderCutoffHour)}</b>, ${courier}</span></div>
-            <div><span>Самовывоз</span><span><b>сегодня</b>, пр. Чуй, 120, с 10:00 до 20:00</span></div>
-            <div><span>Гарантия</span><span>${p.warranty} ${plural(p.warranty, ['месяц', 'месяца', 'месяцев'])}, обмен и возврат 14 дней</span></div>
+            <div><span>Самовывоз</span><span><b>${pickupText(config.orderCutoffHour).text}</b>, пр. Чуй, 120, бесплатно</span></div>
+            <div><span>Гарантия</span><span>${p.warranty} ${plural(p.warranty, ['месяц', 'месяца', 'месяцев'])}, возврат 14 дней при сохранённой упаковке</span></div>
           </div>
         </div>
       </div>
@@ -208,22 +207,46 @@ async function main() {
   }));
   if (buy) renderQty(0);
 
-  // ── листание товаров категории: стрелки, свайп по фото, клавиши ← → ──
+  // ── телефон: закреплённая внизу кнопка «В корзину», когда основная ушла за экран ──
+  if (buy && !buy.disabled) {
+    const bar = document.createElement('div');
+    bar.className = 'buybar';
+    bar.innerHTML = `
+      <div class="buybar-price"><b>${fmt(p.price)}</b>${p.old_price ? `<s>${fmt(p.old_price)}</s>` : ''}</div>
+      <button type="button" class="btn btn-primary">${icons.cart}<span>В корзину</span></button>`;
+    document.body.append(bar);
+    const label = bar.querySelector('span');
+    // кнопку «В корзину» на странице перерисовывают, поэтому каждый раз берём её заново
+    const main = () => $('#buy') || buy;
+    const sync = () => { label.textContent = main().querySelector('span')?.textContent || 'В корзину'; };
+    bar.querySelector('button').addEventListener('click', () => { main().click(); setTimeout(sync, 80); });
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const passed = main().getBoundingClientRect().bottom < 0;
+      if (passed !== bar.classList.contains('is-on')) {
+        bar.classList.toggle('is-on', passed);
+        document.body.classList.toggle('has-buybar', passed);
+        if (passed) sync();
+      }
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true });
+    check();
+  }
+
+  // ── соседние товары категории: подписанные ссылки под фото (точки и стрелки на фото путали с галереей) ──
   const siblings = (await api.products({ category: category.slug, sort: 'popular' })).items;
   const idx = siblings.findIndex((x) => x.id === p.id);
-  const go = (d) => {
-    const n = siblings[(idx + d + siblings.length) % siblings.length];
-    if (n) location.href = `product.html?id=${encodeURIComponent(n.slug)}`;
-  };
-  $('#g-dots').innerHTML = siblings.map((x, i) => `<a href="product.html?id=${encodeURIComponent(x.slug)}" class="${i === idx ? 'on' : ''}" aria-label="${esc(x.name)}"></a>`).join('');
-  $$('[data-go]').forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.go))));
-  swipeGallery($('.gallery'), { onPrev: () => go(-1), onNext: () => go(1) });
-  document.addEventListener('keydown', (e) => {
-    if (/input|textarea|select/i.test(document.activeElement?.tagName)) return;
-    if (e.target.closest?.('[role="tab"], .segmented, .stepper')) return;
-    if (e.key === 'ArrowLeft') go(-1);
-    if (e.key === 'ArrowRight') go(1);
-  });
+  if (siblings.length > 1 && idx >= 0) {
+    const prev = siblings[(idx - 1 + siblings.length) % siblings.length];
+    const next = siblings[(idx + 1) % siblings.length];
+    const nav = $('#sib-nav');
+    nav.innerHTML = `
+      <a href="product.html?id=${encodeURIComponent(prev.slug)}" rel="prev"><span aria-hidden="true">←</span><span><small>Предыдущий</small>${esc(prev.name)}</span></a>
+      <span class="sib-count">${idx + 1} из ${siblings.length}<br><small>${esc(category.name.toLowerCase())}</small></span>
+      <a href="product.html?id=${encodeURIComponent(next.slug)}" rel="next"><span><small>Следующий</small>${esc(next.name)}</span><span aria-hidden="true">→</span></a>`;
+    nav.hidden = false;
+  }
 
   // ── вкладки: линия под активной вкладкой переезжает ──
   const tabs = $$('[role="tab"]');

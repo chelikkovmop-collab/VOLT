@@ -767,7 +767,7 @@ function renderOrders() {
         <div class="a-o-sum"><b>${fmt(o.total)}</b><small>${qty} шт.${o.delivery_fee ? `, доставка ${fmt(o.delivery_fee)}` : ''}</small></div>
       </div>
       <div class="a-o-foot">
-        <span>${o.delivery === 'courier' ? `${icons.truck}Курьер: ${esc(o.address || '')}` : `${icons.store}Самовывоз`}</span>
+        <span>${o.delivery === 'courier' ? `${icons.truck}Курьер: ${esc(o.address || '')}${o.slot ? `, ${esc(o.slot)}` : ''}` : `${icons.store}Самовывоз`}</span>
         <span>${icons.card}${{ cash: 'Наличными', card: 'Картой', installment: 'Рассрочка' }[o.payment] || o.payment}</span>
         ${!trash && ['Новый', 'Подтверждён'].includes(o.status) ? `<span class="${overdue ? 'is-late' : ''}">${icons.clock}${overdue ? 'Просрочено: перезвонить до' : 'Перезвонить до'} ${timeOnly(o.callback_by)}</span>` : ''}
         ${o.comment ? `<span class="a-o-comment">«${esc(o.comment)}»</span>` : ''}
@@ -786,17 +786,20 @@ function renderOrders() {
     $('[data-status]', el)?.addEventListener('change', async (e) => {
       const prev = o.status;
       try {
-        await req('PATCH', `/orders/${o.id}`, { status: e.target.value });
+        const r = await req('PATCH', `/orders/${o.id}`, { status: e.target.value });
         o.status = e.target.value;
         counts.byStatus[prev]--; counts.byStatus[o.status] = (counts.byStatus[o.status] || 0) + 1;
-        toast(`${o.number}: ${o.status}`);
+        toast(r?.stockReturned ? `${o.number}: отменён, товар вернулся на склад` : `${o.number}: ${o.status}`);
         renderOrders();
       } catch (err) { e.target.value = prev; toast(err.message, { error: true }); }
     });
     $('[data-soft]', el)?.addEventListener('click', async () => {
       await req('POST', `/orders/${o.id}/delete`);
       animateOut(el, loadOrders);
-      toast(`${o.number} удалён`, { action: 'Восстановить', onAction: async () => { await req('POST', `/orders/${o.id}/restore`); loadOrders(); } });
+      toast(`${o.number} удалён${o.status !== 'Отменён' ? ', товар вернулся на склад' : ''}`, { action: 'Восстановить', onAction: async () => {
+        try { await req('POST', `/orders/${o.id}/restore`); } catch (err) { toast(err.message, { error: true }); }
+        loadOrders();
+      } });
     });
     $('[data-restore]', el)?.addEventListener('click', async () => {
       await req('POST', `/orders/${o.id}/restore`);
