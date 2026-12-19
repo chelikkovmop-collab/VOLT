@@ -1,8 +1,8 @@
 // Карта магазина на OpenFreeMap (бесплатно, без ключа). Библиотека MapLibre отдаётся нашим сервером.
-// Грузится, только когда до карты докрутили. Светлые темы — стиль Positron, тёмные — Dark.
+// Грузится, только когда до карты докрутили. Светлые темы — стиль Positron, тёмные — Fiord (сине-серый, читается лучше, чем Dark).
 const STORE = { lng: 74.60263, lat: 42.87550 }; // Бишкек, пр. Чуй, 120 (OpenStreetMap)
 const DARK = new Set(['amper', 'watt', 'tesla']);
-const styleFor = (t) => `https://tiles.openfreemap.org/styles/${DARK.has(t) ? 'dark' : 'positron'}`;
+const styleFor = (t) => `https://tiles.openfreemap.org/styles/${DARK.has(t) ? 'fiord' : 'positron'}`;
 const BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.6z"/></svg>';
 const LINK_2GIS = 'https://2gis.kg/bishkek/search/%D0%91%D0%B8%D1%88%D0%BA%D0%B5%D0%BA%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%A7%D1%83%D0%B9%2C%20120';
 
@@ -28,6 +28,22 @@ function russianLabels(map) {
     try {
       map.setLayoutProperty(layer.id, 'text-field', ['coalesce', ['get', 'name:ru'], ['get', 'name'], ['get', 'name_int']]);
     } catch { /* слой без названий */ }
+  }
+}
+
+// тёмная карта: светлее улицы и дома, подписи белые с тёмной обводкой — чтобы всё читалось
+function brighten(map) {
+  for (const layer of map.getStyle().layers) {
+    const set = (prop, val) => { try { map.setPaintProperty(layer.id, prop, val); } catch { /* у слоя нет свойства */ } };
+    if (layer.type === 'symbol') {
+      set('text-color', '#f1f4f8');
+      set('text-halo-color', 'rgba(10,14,22,.9)');
+      set('text-halo-width', 1.6);
+    } else if (layer.type === 'line' && /road|street|highway|tunnel|bridge|path/i.test(layer.id) && !/casing|outline/i.test(layer.id)) {
+      set('line-color', '#8fa1b8');
+    } else if (layer.type === 'fill' && /building/i.test(layer.id)) {
+      set('fill-color', '#4a5a70');
+    }
   }
 }
 
@@ -77,7 +93,10 @@ function build(maplibregl, box) {
   );
   new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat([STORE.lng, STORE.lat]).setPopup(popup).addTo(map);
 
-  map.on('style.load', () => russianLabels(map));
+  map.on('style.load', () => {
+    russianLabels(map);
+    if (DARK.has(current)) brighten(map);
+  });
   map.once('load', () => box.classList.add('is-ready'));
   map.on('error', (e) => { if (!box.classList.contains('is-ready') && /style|Failed to fetch/i.test(String(e?.error?.message))) fail(box); });
 
