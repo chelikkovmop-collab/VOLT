@@ -249,17 +249,22 @@ app.post('/api/orders', async (req, res) => {
     callbackBy: order.callback_by, readyBy: order.ready_by, slot: order.delivery_slot || null,
   });
 
-  // После ответа покупателю: PDF-чек, журнал и уведомление
+  // После ответа покупателю: сначала Excel (он не должен зависеть от чека), потом PDF-чек, журнал и уведомление.
+  // Каждый шаг отдельно: если что-то одно сломается, остальное всё равно выполнится.
+  writeExcelFile(db);
   try {
     order.receipt = await makePdf(order);
     db.prepare('UPDATE orders SET receipt = ? WHERE id = ?').run(order.receipt, order.id);
+  } catch (err) {
+    console.error('Заказ сохранён, но PDF-чек не создан:', err.message);
+  }
+  try {
     appendJournal(order);
     writeJournalHtml(db.prepare('SELECT * FROM orders WHERE deleted_at IS NULL ORDER BY id DESC').all());
-    writeExcelFile(db);
-    notifyNewOrder(order);
   } catch (err) {
-    console.error('Заказ сохранён, но чек не создан:', err);
+    console.error('Заказ сохранён, но журнал не обновлён:', err.message);
   }
+  try { notifyNewOrder(order); } catch { /* уведомление не обязательно */ }
 });
 
 function formatPhone(d) {

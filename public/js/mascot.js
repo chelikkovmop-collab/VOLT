@@ -10,29 +10,24 @@ let uid = 0;
 /** SVG Вольтика. mood: idle | happy | sleepy | think | party. charge: 0..1 */
 export function mascotSVG(mood = 'idle', charge = .35, label = 'Вольтик') {
   const id = `mv${++uid}`;
-  // Вольтик 2.0: батарейка цвета ценника «Вольта» с молнией на животе, большими глазами и ножками.
-  // Заряд внутри поднимается, когда корзина приближается к бесплатной доставке.
   return `
   <svg class="volt m-${mood}" viewBox="0 0 80 104" role="img" aria-label="${label}" style="--charge:${Math.max(.08, Math.min(1, charge))}">
-    <defs><clipPath id="${id}"><rect x="14" y="17" width="52" height="72" rx="20"/></clipPath></defs>
-    <g class="v-spark"><path d="M64 2 55 14h6l-2 9 9-12h-6Z"/></g>
-    <g class="v-arm v-arm-l"><path d="M13 60 q-9 3 -9 -6"/></g>
-    <g class="v-arm v-arm-r"><path d="M67 60 q9 3 9 -6"/></g>
-    <g class="v-feet"><rect x="24" y="90" width="11" height="9" rx="4.5"/><rect x="45" y="90" width="11" height="9" rx="4.5"/></g>
-    <rect class="v-cap" x="31" y="6" width="18" height="11" rx="4"/>
-    <rect class="v-body" x="12" y="15" width="56" height="76" rx="22"/>
-    <g clip-path="url(#${id})"><rect class="v-charge" x="14" y="17" width="52" height="72"/></g>
-    <path class="v-bolt" d="M43 64 33 77h6l-3 10 11-14h-6l2-9Z"/>
+    <defs><clipPath id="${id}"><rect x="15" y="19" width="50" height="72" rx="15"/></clipPath></defs>
+    <g class="v-spark"><path d="M62 4 54 15h6l-2 8 8-11h-6Z"/></g>
+    <g class="v-arm v-arm-l"><path d="M12 58 q-8 4 -9 -4"/></g>
+    <g class="v-arm v-arm-r"><path d="M68 58 q8 4 9 -4"/></g>
+    <rect class="v-cap" x="30" y="7" width="20" height="10" rx="4"/>
+    <rect class="v-body" x="11" y="15" width="58" height="80" rx="19"/>
+    <g clip-path="url(#${id})"><rect class="v-charge" x="15" y="19" width="50" height="72"/></g>
     <g class="v-face">
-      <g class="v-whites"><ellipse cx="30" cy="42" rx="7.5" ry="8.5"/><ellipse cx="50" cy="42" rx="7.5" ry="8.5"/></g>
-      <g class="v-eyes-open"><ellipse cx="31" cy="43.5" rx="3.6" ry="4.4"/><ellipse cx="51" cy="43.5" rx="3.6" ry="4.4"/><circle class="v-glint" cx="32.4" cy="41.6" r="1.2"/><circle class="v-glint" cx="52.4" cy="41.6" r="1.2"/></g>
-      <g class="v-eyes-joy"><path d="M25 45 q5 -7 10 0"/><path d="M45 45 q5 -7 10 0"/></g>
-      <g class="v-eyes-sleep"><path d="M25 44 q5 4 10 0"/><path d="M45 44 q5 4 10 0"/></g>
-      <circle class="v-cheek" cx="22" cy="54" r="3.6"/><circle class="v-cheek" cx="58" cy="54" r="3.6"/>
-      <path class="v-mouth v-mouth-idle" d="M35 55 q5 5 10 0"/>
-      <path class="v-mouth v-mouth-happy" d="M33 53 q7 10 14 0 Z"/>
-      <ellipse class="v-mouth v-mouth-o" cx="40" cy="57" rx="3" ry="3.4"/>
-      <path class="v-mouth v-mouth-think" d="M35 57 h10"/>
+      <g class="v-eyes-open"><ellipse cx="31" cy="50" rx="3.6" ry="4.6"/><ellipse cx="49" cy="50" rx="3.6" ry="4.6"/></g>
+      <g class="v-eyes-joy"><path d="M27 51 q4 -6 8 0"/><path d="M45 51 q4 -6 8 0"/></g>
+      <g class="v-eyes-sleep"><path d="M27 51 q4 3 8 0"/><path d="M45 51 q4 3 8 0"/></g>
+      <circle class="v-cheek" cx="24" cy="60" r="3.4"/><circle class="v-cheek" cx="56" cy="60" r="3.4"/>
+      <path class="v-mouth v-mouth-idle" d="M35 61 q5 5 10 0"/>
+      <path class="v-mouth v-mouth-happy" d="M33 59 q7 10 14 0 Z"/>
+      <ellipse class="v-mouth v-mouth-o" cx="40" cy="63" rx="3" ry="3.4"/>
+      <path class="v-mouth v-mouth-think" d="M35 63 h10"/>
     </g>
   </svg>`;
 }
