@@ -346,7 +346,7 @@ export const LOGO = '<span class="logo-word">вольт</span><span class="logo-
 
 const NAV = [
   ['catalog', 'catalog.html', 'Каталог'],
-  ['about', 'about.html', 'О магазине'],
+  ['about', 'about.html', 'О нас'],
   ['admin', 'admin.html', 'Панель', 'admin-only'],
 ];
 

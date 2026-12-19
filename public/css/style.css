@@ -1286,3 +1286,24 @@ html.is-admin .main-nav .admin-only { color: var(--green); }
   .vchat, .vchat.on-left { left: 8px; right: 8px; bottom: 8px; width: auto; height: min(78vh, calc(100vh - 80px)); z-index: 90; transform-origin: bottom center; }
 }
 html[data-motion="off"] .vchat, html[data-motion="off"] .vmsg, html[data-motion="off"] .volt-dock.is-walking .volt-btn { animation: none !important; transition: none !important; }
+
+/* ── О нас: карта с адресом магазина ── */
+.store-map { display: grid; gap: 14px; }
+.map-links { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 640px) { .map-links .btn { flex: 1 1 100%; justify-content: center; } }
+
+/* карта OpenFreeMap */
+.map-box { position: relative; height: 420px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--sunken); }
+.map-canvas, .map-canvas.maplibregl-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-fallback { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; color: var(--muted); }
+.map-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 7px 12px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 82%, transparent); color: var(--bg); font-size: 13px; pointer-events: none; opacity: 0; transition: opacity .25s; white-space: nowrap; }
+.map-box.is-ready:not(.is-active):hover .map-hint { opacity: 1; }
+@media (pointer: coarse) { .map-hint { display: none; } }
+.volt-pin { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg); background: var(--tag); border: 3px solid var(--ink); box-shadow: 0 6px 16px rgba(0,0,0,.28); cursor: pointer; }
+.volt-pin svg { width: 22px; height: 22px; transform: rotate(45deg); fill: var(--tag-ink); }
+.volt-pin:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.maplibregl-popup-content { font: 14px/1.45 var(--font); color: #15181c; border-radius: 12px; padding: 12px 14px; }
+.maplibregl-popup-content b { display: block; font-size: 15px; margin-bottom: 2px; }
+.maplibregl-popup-content a { color: #1f4fe0; font-weight: 600; }
+@media (max-width: 640px) { .map-box { height: 340px; border-radius: 14px; } }
+.map-box [hidden] { display: none !important; }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>О магазине и контакты — Вольт</title>
+  <title>О нас — Вольт</title>
   <meta name="description" content="Адрес, часы работы, доставка, оплата, гарантия.">
   <meta name="view-transition" content="same-origin">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2315181c'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='22' font-weight='700' fill='%23e4ff3f' text-anchor='middle'%3E%D0%B2%3C/text%3E%3C/svg%3E">
@@ -33,7 +33,7 @@
 <body>
 <main id="main">
   <div class="wrap">
-    <nav class="crumbs" aria-label="Навигация"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span>О магазине</span></nav>
+    <nav class="crumbs" aria-label="Навигация"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span>О нас</span></nav>
     <section class="about">
       <div>
         <h1>Вольт — магазин техники на Чуй</h1>
@@ -45,11 +45,27 @@
       <div class="contacts" id="contacts">
         <span class="status" id="open-status"></span>
         <dl>
-          <div><dt>Адрес</dt><dd>Бишкек, пр. Чуй, 120, первый этаж. Вход с улицы, рядом парковка.</dd></div>
+          <div><dt>Адрес</dt><dd>Бишкек, пр. Чуй, 120, первый этаж. Вход с улицы, рядом парковка. <a href="#map">Показать на карте</a></dd></div>
           <div><dt>Часы</dt><dd>Ежедневно с 10:00 до 20:00. Заказы на сайте принимаем круглосуточно.</dd></div>
           <div><dt>Телефон</dt><dd><a href="tel:+996555000000">+996 555 000 000</a></dd></div>
           <div><dt>Написать</dt><dd><a href="https://wa.me/996555000000" target="_blank" rel="noopener">WhatsApp</a>, <a href="https://t.me/" target="_blank" rel="noopener">Telegram</a></dd></div>
         </dl>
+      </div>
+    </section>
+
+    <section class="section" id="map" aria-labelledby="map-title">
+      <div class="section-head"><div><h2 id="map-title">Как нас найти</h2><p>Бишкек, пр. Чуй, 120, первый этаж. Ежедневно с 10:00 до 20:00</p></div></div>
+      <div class="store-map">
+        <div class="map-box">
+          <div class="map-canvas" id="map-canvas" role="region" aria-label="Карта: магазин «Вольт», Бишкек, пр. Чуй, 120"></div>
+          <p class="map-fallback" hidden>Карта не загрузилась. Откройте адрес в 2ГИС или Google Картах кнопками ниже.</p>
+          <span class="map-hint" aria-hidden="true">Нажмите на карту, чтобы приближать колёсиком</span>
+        </div>
+        <div class="map-links">
+          <a class="btn btn-primary" href="https://2gis.kg/bishkek/search/%D0%91%D0%B8%D1%88%D0%BA%D0%B5%D0%BA%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%A7%D1%83%D0%B9%2C%20120" target="_blank" rel="noopener">Открыть в 2ГИС</a>
+          <a class="btn btn-line" href="https://www.google.com/maps/search/?api=1&amp;query=%D0%91%D0%B8%D1%88%D0%BA%D0%B5%D0%BA%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%A7%D1%83%D0%B9%2C%20120" target="_blank" rel="noopener">Google Карты</a>
+          <a class="btn btn-line" href="https://yandex.ru/maps/?text=%D0%91%D0%B8%D1%88%D0%BA%D0%B5%D0%BA%2C%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%A7%D1%83%D0%B9%2C%20120" target="_blank" rel="noopener">Яндекс Карты</a>
+        </div>
       </div>
     </section>
 

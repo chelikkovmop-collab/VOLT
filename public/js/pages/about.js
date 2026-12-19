@@ -1,8 +1,10 @@
-// О магазине: статус «открыто / закрыто» и авторы фотографий
+// О нас: карта магазина, статус «открыто / закрыто» и авторы фотографий
 import { initPage, $, esc, storeStatus, splitWords } from '../ui.js';
+import { initStoreMap } from '../map.js';
 
 initPage('about');
 splitWords($('.about h1'));
+initStoreMap($('.map-box'));
 
 function renderStatus() {
   const s = storeStatus();

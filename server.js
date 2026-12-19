@@ -26,6 +26,8 @@ const CONFIG = {
 const app = express();
 app.set('trust proxy', 1); // Render и Vercel стоят за прокси: так работают https-куки и адрес посетителя
 app.use(express.static(path.join(__dirname, 'public')));
+// библиотека карт MapLibre (карта на странице «О нас») — отдаём из node_modules, без чужих CDN
+app.use('/vendor/maplibre', express.static(path.join(__dirname, 'node_modules', 'maplibre-gl', 'dist'), { maxAge: '30d' }));
 
 // Превращает строку из базы в объект для фронтенда
 function toProduct(row) {
